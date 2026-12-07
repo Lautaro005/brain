@@ -1,0 +1,19 @@
+# Actualizaciones de dependencias (v0.03.5): PRs semanales agrupados. Cada PR pasa por el CI como cualquier
+# cambio; los de seguridad llegan apenas se publica el aviso.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      python: { patterns: ["*"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions: { patterns: ["*"] }
+  - package-ecosystem: cargo
+    directory: /apps/desktop/src-tauri
+    schedule: { interval: weekly }
+    groups:
+      rust: { patterns: ["*"] }

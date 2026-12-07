@@ -51,9 +51,44 @@
     <p class="lead l-es">Cada versión, la más nueva primero, con la fecha en que se publicó en GitHub (UTC). Actualizá con <b>Actualizar y reiniciar</b> en Ajustes o <code>brain update</code>.</p>
   </div>
 
+  <!-- ===================== v0.03.5 ===================== -->
+  <article class="release" id="v0.03.5">
+    <div class="when"><div class="ver">v0.03.5</div><time class="date" datetime="2026-12-07">2026-12-07</time><span class="stamp solid"><span class="l-en">Latest</span><span class="l-es">Última</span></span></div>
+    <div>
+      <div class="l-en">
+        <h2>llama.cpp models in the chat, and a hardened dashboard</h2>
+        <h3>Added</h3>
+        <ul>
+          <li><b>llama.cpp in the chat.</b> The models of WorkStudio's <b>llama.cpp</b> app (or any <code>llama-server</code>, router mode included) show up in the chat's model picker as <i>llama.cpp · model</i>, with streaming and brain's tools. brain finds the server on its own at <code>127.0.0.1:9931</code> or <code>:8080</code>; <b>Settings → Chat and models → llama.cpp</b> lets you turn it off, set another local URL and an optional API key (never shown again).</li>
+          <li><b>llama.cpp in Settings → WorkStudio family</b>, with whether it is running and an <b>Open</b> button for its own web interface (it starts <code>llama-server</code> if it isn't running).</li>
+          <li><b>Automatic release tags:</b> when the tests pass on <code>main</code> with a new <code>VERSION</code>, GitHub creates the tag and the release and builds the installers.</li>
+        </ul>
+        <h3>Security</h3>
+        <ul>
+          <li>Every dashboard response carries security headers (<code>nosniff</code>, <code>no-referrer</code>, a Content Security Policy against framing by other sites, <code>&lt;object&gt;</code> and <code>&lt;base&gt;</code>, a restrictive <code>Permissions-Policy</code>) and no longer reveals the Python version.</li>
+          <li>Dependencies updated (<code>filelock</code>, <code>lxml-html-clean</code>) after a <code>pip-audit</code> review. New <b>Security</b> workflow (dependency audit and secret scanning on every change and every week) and Dependabot for Python, GitHub Actions and Rust.</li>
+        </ul>
+      </div>
+      <div class="l-es">
+        <h2>Modelos de llama.cpp en el chat y un dashboard más blindado</h2>
+        <h3>Nuevo</h3>
+        <ul>
+          <li><b>llama.cpp en el chat.</b> Los modelos de la app <b>llama.cpp</b> de WorkStudio (o de cualquier <code>llama-server</code>, también en modo router) aparecen en el selector del chat como <i>llama.cpp · modelo</i>, con streaming y las tools de brain. brain encuentra el server solo en <code>127.0.0.1:9931</code> o <code>:8080</code>; <b>Ajustes → Chat y modelos → llama.cpp</b> permite apagarlo, poner otra URL local y una clave opcional (no se vuelve a mostrar).</li>
+          <li><b>llama.cpp en Ajustes → Familia WorkStudio</b>, con si está corriendo y un botón <b>Abrir</b> para su propia interfaz web (arranca <code>llama-server</code> si no está corriendo).</li>
+          <li><b>Tags de versión automáticos:</b> cuando los tests pasan en <code>main</code> con un <code>VERSION</code> nuevo, GitHub crea el tag y el release y arma los instaladores.</li>
+        </ul>
+        <h3>Seguridad</h3>
+        <ul>
+          <li>Cada respuesta del dashboard lleva headers de seguridad (<code>nosniff</code>, <code>no-referrer</code>, una Content Security Policy contra el enmarcado desde otros sitios, <code>&lt;object&gt;</code> y <code>&lt;base&gt;</code>, una <code>Permissions-Policy</code> restrictiva) y ya no muestra la versión de Python.</li>
+          <li>Dependencias actualizadas (<code>filelock</code>, <code>lxml-html-clean</code>) después de revisarlas con <code>pip-audit</code>. Workflow nuevo de <b>Security</b> (auditoría de dependencias y búsqueda de secretos en cada cambio y cada semana) y Dependabot para Python, GitHub Actions y Rust.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
   <!-- ===================== v0.03.4.3 ===================== -->
   <article class="release" id="v0.03.4.3">
-    <div class="when"><div class="ver">v0.03.4.3</div><time class="date" datetime="2026-11-23">2026-11-23</time><span class="stamp solid"><span class="l-en">Latest</span><span class="l-es">Última</span></span></div>
+    <div class="when"><div class="ver">v0.03.4.3</div><time class="date" datetime="2026-11-23">2026-11-23</time></div>
     <div>
       <div class="l-en">
         <h2>The graph and the dashboard load your vault again</h2>

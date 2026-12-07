@@ -1,4 +1,4 @@
-"""Proveedores de chat local: Ollama y LM Studio (API OpenAI-compatible)."""
+"""Proveedores de chat local: Ollama, LM Studio y llama.cpp (estos dos por la API OpenAI-compatible)."""
 import json
 import logging
 import re
@@ -6,20 +6,23 @@ from typing import Iterator
 
 import requests
 
-from . import lmstudio
+from . import llamacpp, lmstudio
 
 log = logging.getLogger(__name__)
 
 OLLAMA = "http://localhost:11434"
 PROVIDER_OLLAMA = "ollama"
 PROVIDER_LMSTUDIO = "lmstudio"
-LABELS = {PROVIDER_OLLAMA: "Ollama", PROVIDER_LMSTUDIO: "LM Studio"}
+PROVIDER_LLAMACPP = "llamacpp"
+LABELS = {PROVIDER_OLLAMA: "Ollama", PROVIDER_LMSTUDIO: "LM Studio", PROVIDER_LLAMACPP: "llama.cpp"}
+OPENAI_PROVIDERS = (PROVIDER_LMSTUDIO, PROVIDER_LLAMACPP)
 
 
 def parse_ref(ref: str) -> tuple[str, str]:
     ref = (ref or "").strip()
-    if ref.startswith(f"{PROVIDER_LMSTUDIO}:"):
-        return PROVIDER_LMSTUDIO, ref.split(":", 1)[1]
+    for prov in OPENAI_PROVIDERS:
+        if ref.startswith(f"{prov}:"):
+            return prov, ref.split(":", 1)[1]
     if ref.startswith(f"{PROVIDER_OLLAMA}:"):
         return PROVIDER_OLLAMA, ref.split(":", 1)[1]
     return PROVIDER_OLLAMA, ref
@@ -104,12 +107,35 @@ def list_chat_models() -> list[dict]:
                 })
         except Exception as e:
             log.info("no se listaron modelos de LM Studio: %s", e)
+    if llamacpp.base_url():
+        try:
+            from . import chat
+
+            s = chat.ctx_settings()
+            for m in llamacpp.list_models():
+                ref = canonical(PROVIDER_LLAMACPP, m["id"])
+                win = chat.context_window(ref, "", s)
+                out.append({
+                    "provider": PROVIDER_LLAMACPP,
+                    "name": ref,
+                    "label": display_label(PROVIDER_LLAMACPP, m["id"]),
+                    "size": 0,
+                    "params": "",
+                    "ctx": win["ctx"],
+                    "ctx_max": m.get("ctx_max") or win["max"],
+                    "ctx_source": win["source"],
+                    "digest": "",
+                })
+        except Exception as e:
+            log.info("no se listaron modelos de llama.cpp: %s", e)
     return sorted(out, key=lambda x: (x["provider"], x["name"]))
 
 
 def model_max(provider: str, model_id: str, digest: str = "") -> int:
     if provider == PROVIDER_LMSTUDIO:
         return lmstudio.DEFAULT_CTX
+    if provider == PROVIDER_LLAMACPP:
+        return llamacpp.ctx_max(model_id)
     from . import chat
 
     return chat._model_max(model_id, digest)  # noqa: SLF001 — mismo cálculo que antes
@@ -118,8 +144,8 @@ def model_max(provider: str, model_id: str, digest: str = "") -> int:
 def stream_chat(ref: str, messages: list[dict], tools: list[dict] | None, num_ctx: int = 0,
                 options: dict | None = None) -> Iterator[dict]:
     provider, model_id = parse_ref(ref)
-    if provider == PROVIDER_LMSTUDIO:
-        yield from _stream_openai(model_id, messages, tools, num_ctx, options)
+    if provider in OPENAI_PROVIDERS:
+        yield from _stream_openai(model_id, messages, tools, num_ctx, options, provider)
     else:
         yield from _stream_ollama(model_id, messages, tools, num_ctx, options)
 
@@ -180,12 +206,14 @@ def _openai_messages(messages: list[dict]) -> list[dict]:
 
 
 def _stream_openai(model: str, messages: list[dict], tools: list[dict] | None, num_ctx: int,
-                   options: dict | None) -> Iterator[dict]:
+                   options: dict | None, provider: str = PROVIDER_LMSTUDIO) -> Iterator[dict]:
     from .chat import ChatError
 
-    base = lmstudio.base_url()
+    mod = llamacpp if provider == PROVIDER_LLAMACPP else lmstudio
+    base = mod.base_url()
     if not base:
-        raise ChatError("lmstudio_off")
+        raise ChatError(f"{provider}_off")
+    hdrs = llamacpp.headers() if provider == PROVIDER_LLAMACPP else {}
     body = {
         "model": model,
         "messages": _openai_messages(messages),
@@ -197,9 +225,9 @@ def _stream_openai(model: str, messages: list[dict], tools: list[dict] | None, n
     if tools:
         body["tools"] = tools
     try:
-        r = requests.post(f"{base}/v1/chat/completions", json=body, stream=True, timeout=(5, 600))
+        r = requests.post(f"{base}/v1/chat/completions", json=body, stream=True, timeout=(5, 600), headers=hdrs)
     except requests.ConnectionError as e:
-        raise ChatError("lmstudio_down") from e
+        raise ChatError(f"{provider}_down") from e
     if r.status_code != 200:
         text = r.text[:600]
         low = text.lower()
@@ -207,7 +235,9 @@ def _stream_openai(model: str, messages: list[dict], tools: list[dict] | None, n
             raise ChatError("no_tools", text)
         if r.status_code == 404 or "not found" in low:
             raise ChatError("no_model", model)
-        raise ChatError("lmstudio_http", f"HTTP {r.status_code}: {text}")
+        if r.status_code == 401:
+            raise ChatError(f"{provider}_auth", text)
+        raise ChatError(f"{provider}_http", f"HTTP {r.status_code}: {text}")
 
     tool_buf: list[dict] = []
     content_acc = ""

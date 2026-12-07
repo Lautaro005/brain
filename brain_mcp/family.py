@@ -34,7 +34,7 @@ log = logging.getLogger(__name__)
 DATA = history.DATA
 CONFIG = DATA / "family.json"
 LUMINA_URL = "http://127.0.0.1:47770"
-APPS = ("opencue", "lumina", "workstudio", "openblocks")
+APPS = ("opencue", "lumina", "workstudio", "openblocks", "llamacpp")
 OPENBLOCKS_URL = "http://127.0.0.1:47880"
 OPENCUE_PREFIX = "opencue:"
 MAX_AGENT_CONTEXT = 24000  # caracteres de contexto de brain que se le mandan a un agente de OpenCue
@@ -409,8 +409,31 @@ def openblocks_block(text: str, lang: str = "es") -> str:
     return head + text[:6000]
 
 
+def llamacpp_status() -> dict:
+    """llama.cpp (la app de WorkStudio en :9931 o llama-server): si responde y su interfaz web."""
+    from . import llamacpp
+
+    st = llamacpp.status()
+    exe = shutil.which("llama-server")
+    return {"installed": bool(exe) or st["healthy"], "running": st["healthy"], "url": st["active_url"],
+            "enabled": llamacpp.load()["enabled"]}
+
+
 def open_app(name: str) -> dict:
     """Abre una app de la familia: Lumina en el navegador, las otras con su comando."""
+    if name == "llamacpp":  # como WorkStudio: `llama-server --port 9931` (modo router) y su interfaz web
+        st = llamacpp_status()
+        if st["running"] and st["url"]:
+            return {"url": st["url"]}
+        exe = shutil.which("llama-server")
+        if not exe:
+            raise FamilyError("not_installed", name)
+        subprocess.Popen([exe, "--host", "127.0.0.1", "--port", "9931"], stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        from . import llamacpp
+
+        llamacpp._FOUND.update(at=0.0, url=None)  # noqa: SLF001 — que la próxima consulta lo busque de nuevo
+        return {"url": "http://127.0.0.1:9931"}
     if name == "openblocks":
         exe = openblocks_cli()
         if not exe and platform.system() == "Darwin" and (Path("/Applications/OpenBlocks.app").exists() or (Path.home() / "Applications" / "OpenBlocks.app").exists()):
@@ -450,4 +473,4 @@ def migrate_agents() -> dict:
 
 def status() -> dict:
     return {"settings": load(), "lumina": lumina_status(), "opencue": opencue_status(), "workstudio": workstudio_status(),
-            "openblocks": openblocks_status(), "agents": agents_status()}
+            "openblocks": openblocks_status(), "llamacpp": llamacpp_status(), "agents": agents_status()}

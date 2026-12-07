@@ -1,0 +1,58 @@
+# Seguridad (v0.03.5): auditoría de dependencias de Python (pip-audit sobre uv.lock) y búsqueda de secretos
+# en el historial (gitleaks) en cada PR, en cada push a main y una vez por semana (avisos nuevos sobre
+# dependencias que no cambiaron). Las excepciones aceptadas van en IGNORE con su motivo; ver SECURITY.md.
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deps:
+    name: Dependencias (pip-audit)
+    runs-on: ubuntu-latest
+    env:
+      # chromadb: PYSEC-2026-311/3813/3814/3815 sin versión con arreglo; Chroma solo escucha en 127.0.0.1
+      # y brain no usa trust_remote_code ni el RBAC multi-tenant. Revisar en cada versión nueva de Chroma.
+      IGNORE: PYSEC-2026-311 PYSEC-2026-3813 PYSEC-2026-3814 PYSEC-2026-3815
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Auditar uv.lock
+        run: |
+          uv export --frozen --no-hashes --no-dev -q > requirements.txt
+          args=""; for id in $IGNORE; do args="$args --ignore-vuln $id"; done
+          uvx pip-audit -r requirements.txt --disable-pip --no-deps --desc $args
+
+  secrets:
+    name: Secretos (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        env:
+          # PR: los commits del PR · push: los commits nuevos · semanal o a mano: todo el historial
+          RANGE: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000') && format('{0}..{1}', github.event.before, github.sha) || '' }}
+        run: |
+          GL=8.28.0
+          F="gitleaks_${GL}_linux_x64.tar.gz"
+          curl -sSfL -o "$F" "https://github.com/gitleaks/gitleaks/releases/download/v${GL}/$F"
+          curl -sSfL -o sums.txt "https://github.com/gitleaks/gitleaks/releases/download/v${GL}/gitleaks_${GL}_checksums.txt"
+          grep " $F\$" sums.txt | sha256sum -c -
+          tar -xzf "$F" gitleaks
+          if [ -n "$RANGE" ]; then
+            ./gitleaks git --redact --no-banner -v --log-opts="$RANGE" .
+          else
+            ./gitleaks git --redact --no-banner -v .
+          fi

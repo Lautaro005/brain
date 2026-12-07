@@ -1140,6 +1140,21 @@
               </div>
               <div class="result" id="lm-result"></div>
             </div></div>
+<div class="card" id="llamacpp-card"><div class="card-h"><h2 data-i18n="settings.lcTitle"></h2><span class="sub" data-i18n="settings.lcSub"></span></div>
+            <div class="card-b">
+              <p class="form-hint" style="margin-top:0" data-i18n="settings.lcHint"></p>
+              <label class="check"><input type="checkbox" id="lc-enabled"> <span data-i18n="settings.lcOn"></span></label>
+              <label class="code-label" for="lc-url" data-i18n="settings.lcUrl" style="margin-top:10px;display:block"></label>
+              <input class="input full mono" id="lc-url" type="url" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:9931" style="margin-top:6px">
+              <label class="code-label" for="lc-key" data-i18n="settings.lcKey" style="margin-top:10px;display:block"></label>
+              <input class="input full mono" id="lc-key" type="password" autocomplete="off" spellcheck="false" style="margin-top:6px">
+              <p class="form-hint" id="lc-status"></p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                <button class="btn primary" type="button" id="lc-save" data-i18n="settings.lmSave"></button>
+                <button class="btn" type="button" id="lc-clear-key" data-i18n="settings.lcClearKey"></button>
+              </div>
+              <div class="result" id="lc-result"></div>
+            </div></div>
         </div>
       </div>
       <div class="pane grid two" data-pane="data">
@@ -1497,12 +1512,13 @@ const I18N = {
     langTitle: "Cambiar idioma a inglés",
     side: { collapse: "Plegar el menú", expand: "Desplegar el menú" },
     settings: { tabGeneral: "General", tabChat: "Chat y modelos", tabData: "Datos y backup", tabFamily: "Familia WorkStudio", tabLook: "Apariencia", title: "Ajustes", sub: "Versión, notificaciones, chat, backup, la familia WorkStudio y cómo se ve brain.",
-      famTitle: "Familia WorkStudio", famSub: "AI WorkStudio · brain · OpenCue · Lumina · OpenBlocks",
-      famHint: "brain trabaja con las otras apps de la familia que tengas instaladas, sin copiar sus datos: los agentes de OpenCue aparecen en el selector de modelo del chat, el botón + del chat busca en Lumina y en OpenBlocks, y los agentes conectados a brain tienen las tools lumina_search y openblocks_search. Con AI WorkStudio instalado, todas quedan juntas en su hub.",
+      famTitle: "Familia WorkStudio", famSub: "AI WorkStudio · brain · OpenCue · Lumina · OpenBlocks · llama.cpp",
+      famHint: "brain trabaja con las otras apps de la familia que tengas instaladas, sin copiar sus datos: los agentes de OpenCue y los modelos de llama.cpp aparecen en el selector de modelo del chat, el botón + del chat busca en Lumina y en OpenBlocks, y los agentes conectados a brain tienen las tools lumina_search y openblocks_search. Con AI WorkStudio instalado, todas quedan juntas en su hub.",
       famAgents: "Mostrar los agentes de OpenCue en el selector del chat", famLumina: "URL de Lumina (solo esta compu)",
       famOpenblocks: "Permitir la búsqueda en OpenBlocks (botón + del chat y tool openblocks_search)",
       famOpen: "Abrir", famUp: "corriendo", famDown: "instalada, apagada", famMissing: "no instalada", famAgentsN: n => n === 1 ? "1 agente" : `${n} agentes`,
-      famDesc: { workstudio: "El hub que junta las apps y sus tools en un solo MCP.", brain: "Esta app: tu memoria local para todas las IAs.", opencue: "Agentes de IA personales con su propia compu.", lumina: "Reuniones, archivos y notas con transcripción local.", openblocks: "Notas por bloques sobre un vault de Markdown." },
+      famDesc: { workstudio: "El hub que junta las apps y sus tools en un solo MCP.", brain: "Esta app: tu memoria local para todas las IAs.", opencue: "Agentes de IA personales con su propia compu.", lumina: "Reuniones, archivos y notas con transcripción local.", openblocks: "Notas por bloques sobre un vault de Markdown.", llamacpp: "Modelos GGUF locales con su propia interfaz." },
+      famInChat: "sus modelos están en el chat",
       famLegacy: "La memoria de los agentes de OpenCue quedó guardada como un proyecto (projects/opencue-agents). Los agentes ya no son proyectos: ahora van en la carpeta agents/. Se mueve todo con historial (se puede restaurar).",
       famMigrate: "Mover a agents/", famMigrated: (n, k) => `Listo: ${n} notas movidas a agents/${k ? ` (${k} ya existían y quedaron como estaban)` : ""}.`,
       famBadUrl: "La URL de Lumina tiene que ser http://127.0.0.1:<puerto> (solo se habla con Lumina en esta compu).",
@@ -1510,6 +1526,13 @@ const I18N = {
       lmHint: "Prendé el server local en LM Studio (Developer → Local Server) y pegá la URL. Los modelos cargados aparecen en el chat con el prefijo «LM Studio ·».",
       lmOn: "Usar LM Studio en el chat", lmUrl: "URL del server", lmSave: "Guardar",
       lmOk: "Server respondiendo — los modelos aparecen en el selector del chat.", lmOff: "Apagado en Ajustes.", lmDown: "No responde en esa URL (¿LM Studio abierto con el server local?).",
+      lcBadUrl: "La URL tiene que ser http://127.0.0.1:<puerto> o localhost (solo se habla con llama.cpp en esta compu).",
+      lcTitle: "llama.cpp", lcSub: "la app llama.cpp de WorkStudio o cualquier llama-server",
+      lcHint: "Con la URL vacía brain busca solo la app llama.cpp de WorkStudio (127.0.0.1:9931) y llama-server (127.0.0.1:8080, también en modo router). Los modelos aparecen en el chat como «llama.cpp ·», con las tools de brain.",
+      lcOn: "Usar llama.cpp en el chat", lcUrl: "URL del server (vacía = automática)", lcKey: "Clave (solo si arrancaste llama-server con --api-key)",
+      lcKeySet: "Hay una clave guardada (no se muestra). Escribí otra para reemplazarla.", lcClearKey: "Borrar la clave",
+      lcOk: url => `Respondiendo en ${url} — los modelos aparecen en el selector del chat.`, lcOff: "Apagado en Ajustes.",
+      lcDown: "No hay ningún llama.cpp respondiendo (abrí la app llama.cpp desde WorkStudio o corré llama-server).",
       format: "Formato de las notas", formatSub: "compatible con OKF",
       formatHint: "Cada nota lleva type (Project, Memory, Skill, Source…), created (cuándo se creó) y updated (último cambio), así cualquier IA entiende qué es y qué tan vigente está. brain los completa solo al escribir; este botón los agrega a las notas viejas, sin tocar nada más (queda en el historial).",
       formatMissing: n => n ? `${n} nota(s) sin tipo o sin fechas.` : "Todas las notas tienen tipo y fechas.", formatRun: "Completar tipo y fechas",
@@ -1881,12 +1904,13 @@ const I18N = {
     langTitle: "Switch language to Spanish",
     side: { collapse: "Collapse the menu", expand: "Expand the menu" },
     settings: { tabGeneral: "General", tabChat: "Chat and models", tabData: "Data and backup", tabFamily: "WorkStudio family", tabLook: "Appearance", title: "Settings", sub: "Version, notifications, chat, backup, the WorkStudio family and how brain looks.",
-      famTitle: "WorkStudio family", famSub: "AI WorkStudio · brain · OpenCue · Lumina · OpenBlocks",
-      famHint: "brain works with the other family apps you have installed, without copying their data: OpenCue agents show up in the chat's model picker, the chat's + button searches Lumina and OpenBlocks, and agents connected to brain get the lumina_search and openblocks_search tools. With AI WorkStudio installed they all sit together in its hub.",
+      famTitle: "WorkStudio family", famSub: "AI WorkStudio · brain · OpenCue · Lumina · OpenBlocks · llama.cpp",
+      famHint: "brain works with the other family apps you have installed, without copying their data: OpenCue agents and llama.cpp models show up in the chat's model picker, the chat's + button searches Lumina and OpenBlocks, and agents connected to brain get the lumina_search and openblocks_search tools. With AI WorkStudio installed they all sit together in its hub.",
       famAgents: "Show OpenCue agents in the chat picker", famLumina: "Lumina URL (this computer only)",
       famOpenblocks: "Allow OpenBlocks search (the chat's + button and the openblocks_search tool)",
       famOpen: "Open", famUp: "running", famDown: "installed, not running", famMissing: "not installed", famAgentsN: n => n === 1 ? "1 agent" : `${n} agents`,
-      famDesc: { workstudio: "The hub that brings the apps and their tools into one MCP.", brain: "This app: your local memory for every AI.", opencue: "Personal AI agents with their own computer.", lumina: "Meetings, files and notes with local transcription.", openblocks: "Block-based notes on a Markdown vault." },
+      famDesc: { workstudio: "The hub that brings the apps and their tools into one MCP.", brain: "This app: your local memory for every AI.", opencue: "Personal AI agents with their own computer.", lumina: "Meetings, files and notes with local transcription.", openblocks: "Block-based notes on a Markdown vault.", llamacpp: "Local GGUF models with their own interface." },
+      famInChat: "its models are in the chat",
       famLegacy: "OpenCue's agent memory was saved as a project (projects/opencue-agents). Agents aren't projects any more: they live in the agents/ folder now. Everything moves with history (it can be restored).",
       famMigrate: "Move to agents/", famMigrated: (n, k) => `Done: ${n} notes moved to agents/${k ? ` (${k} already existed and were left as they were)` : ""}.`,
       famBadUrl: "Lumina's URL has to be http://127.0.0.1:<port> (brain only talks to Lumina on this computer).",
@@ -1894,6 +1918,13 @@ const I18N = {
       lmHint: "Turn on the local server in LM Studio (Developer → Local Server) and paste the URL. Loaded models show up in chat as «LM Studio · …».",
       lmOn: "Use LM Studio in chat", lmUrl: "Server URL", lmSave: "Save",
       lmOk: "Server is up — models appear in the chat picker.", lmOff: "Turned off in Settings.", lmDown: "No response at that URL (is LM Studio running with the local server on?).",
+      lcBadUrl: "The URL has to be http://127.0.0.1:<port> or localhost (brain only talks to llama.cpp on this computer).",
+      lcTitle: "llama.cpp", lcSub: "WorkStudio's llama.cpp app or any llama-server",
+      lcHint: "With the URL empty, brain finds WorkStudio's llama.cpp app (127.0.0.1:9931) and llama-server (127.0.0.1:8080, router mode too) on its own. Models show in the chat as «llama.cpp ·», with brain's tools.",
+      lcOn: "Use llama.cpp in chat", lcUrl: "Server URL (empty = automatic)", lcKey: "Key (only if you started llama-server with --api-key)",
+      lcKeySet: "A key is saved (not shown). Type another one to replace it.", lcClearKey: "Remove the key",
+      lcOk: url => `Answering at ${url} — models appear in the chat picker.`, lcOff: "Turned off in Settings.",
+      lcDown: "No llama.cpp is answering (open the llama.cpp app from WorkStudio or run llama-server).",
       format: "Note format", formatSub: "OKF-compatible",
       formatHint: "Every note carries type (Project, Memory, Skill, Source…), created (when it was created) and updated (last change), so any AI can tell what it is and how current it is. brain fills them in on every write; this button adds them to older notes without touching anything else (it's kept in history).",
       formatMissing: n => n ? `${n} note(s) without a type or dates.` : "Every note has a type and dates.", formatRun: "Fill in type and dates",
@@ -2072,7 +2103,7 @@ function setLang(l) {
   if (status) { renderServices(); renderHealth(); }
   if (stats) renderStats();
   renderMemSource(); renderProfileView(); renderMemory(); renderAutoAbout(); renderAgents(); renderConnections();
-  fcStatic(); if (view === "prompts") renderPrompts(); if (view === "grafo") loadGraphProposals(); if (view === "ajustes") { loadLmStudio(); loadFamily(); loadFormat(); loadAppCfg(); }
+  fcStatic(); if (view === "prompts") renderPrompts(); if (view === "grafo") loadGraphProposals(); if (view === "ajustes") { loadLmStudio(); loadLlamaCpp(); loadFamily(); loadFormat(); loadAppCfg(); }
   if (memPreview) renderPreview();
   const f = $("#graph-iframe"); if (f.getAttribute("src")) f.src = graphSrc();
   if (view === "logs") { logSig = ""; loadLogs(); }
@@ -2198,7 +2229,7 @@ document.addEventListener("mousedown", e => { if (!$("#side-svcs").hidden && !e.
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#side-svcs").hidden) { toggleInfo(false); $("#info-btn").focus(); } });
 $("#colors-vivid").onclick = () => saveGraphColors({ ...GRAPH_VIVID });
 $("#colors-reset").onclick = () => saveGraphColors({});
-function renderSettings() { renderColorGrid(); renderNavOrder(); loadDefaultModel(); loadVersion(); loadSystemPrompt(); loadContext(); loadBackups(); loadAutoBackup(); loadAppCtx(); renderNotify(); loadLmStudio(); loadFamily(); loadFormat(); }
+function renderSettings() { renderColorGrid(); renderNavOrder(); loadDefaultModel(); loadVersion(); loadSystemPrompt(); loadContext(); loadBackups(); loadAutoBackup(); loadAppCtx(); renderNotify(); loadLmStudio(); loadLlamaCpp(); loadFamily(); loadFormat(); }
 
 // ================= ajustes: backup y restauración (brain_mcp/backup.py) =================
 const fmtSize = n => n >= 1 << 30 ? `${(n / (1 << 30)).toFixed(1)} GB` : n >= 1 << 20 ? `${(n / (1 << 20)).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
@@ -3836,6 +3867,34 @@ $("#lm-save").onclick = async () => {
   } catch (e) { showResult(out, "err", e.message); }
 };
 
+// ================= ajustes: llama.cpp (brain_mcp/llamacpp.py) =================
+async function loadLlamaCpp() {
+  const st = $("#lc-status");
+  try {
+    const r = await api("/api/llamacpp");
+    $("#lc-enabled").checked = !!r.enabled;
+    $("#lc-url").value = r.url || "";
+    $("#lc-key").value = "";
+    $("#lc-key").placeholder = r.has_key ? "••••••••" : "";
+    $("#lc-clear-key").hidden = !r.has_key;
+    st.textContent = (!r.enabled ? T.settings.lcOff : r.healthy ? T.settings.lcOk(r.active_url) : T.settings.lcDown) + (r.has_key ? " " + T.settings.lcKeySet : "");
+  } catch (e) { st.textContent = ""; }
+}
+async function saveLlamaCpp(extra) {
+  const out = $("#lc-result");
+  const body = { enabled: $("#lc-enabled").checked, url: $("#lc-url").value.trim(), ...extra };
+  const key = $("#lc-key").value.trim();
+  if (key && !("api_key" in body)) body.api_key = key;
+  try {
+    const r = await api("/api/llamacpp", body);
+    if (!r.ok) return showResult(out, "err", r.code === "bad_url_host" || r.code === "bad_url" ? T.settings.lcBadUrl : (r.detail || r.code));
+    showResult(out, "ok", T.settings.saved);
+    loadLlamaCpp(); loadDefaultModel(); loadContext();
+  } catch (e) { showResult(out, "err", e.message); }
+}
+$("#lc-save").onclick = () => saveLlamaCpp({});
+$("#lc-clear-key").onclick = () => saveLlamaCpp({ api_key: "" });
+
 // ================= ajustes: familia de apps (brain_mcp/family.py) =================
 async function loadFamily() {
   let r; try { r = await api("/api/family"); } catch (e) { return; }
@@ -3854,7 +3913,8 @@ async function loadFamily() {
     + card("brain", "brain", S.famDesc.brain, me, appVersion || "", false)
     + card("opencue", "OpenCue", S.famDesc.opencue, r.opencue, r.opencue.installed ? S.famAgentsN(r.opencue.agents) : "", true)
     + card("lumina", "Lumina", S.famDesc.lumina, r.lumina, r.lumina.version ? "v" + r.lumina.version : "", true)
-    + card("openblocks", "OpenBlocks", S.famDesc.openblocks, r.openblocks, r.openblocks.version ? "v" + r.openblocks.version : "", true);
+    + card("openblocks", "OpenBlocks", S.famDesc.openblocks, r.openblocks, r.openblocks.version ? "v" + r.openblocks.version : "", true)
+    + (r.llamacpp ? card("llamacpp", "llama.cpp", S.famDesc.llamacpp, r.llamacpp, r.llamacpp.running ? S.famInChat : "", true) : "");
   $("#fam-list").querySelectorAll("[data-fam-open]").forEach(b => b.onclick = async () => {
     try {
       const o = await api("/api/family/open", { app: b.dataset.famOpen });

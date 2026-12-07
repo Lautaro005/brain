@@ -1,0 +1,66 @@
+# Tag y release automáticos (v0.03.5): cuando el CI de un push a main termina en verde y el archivo VERSION
+# trae una versión que todavía no tiene tag, crea el tag + el release de GitHub y lanza release.yml para
+# que arme los instaladores (un release creado con GITHUB_TOKEN no dispara `release: published`, por eso
+# se lo llama con workflow_dispatch). Si el tag ya existe no hace nada: se puede volver a correr sin riesgo.
+name: Tag automático
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auto-tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag y release de la versión
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # crear el tag y el release
+      actions: write    # lanzar release.yml
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+      - name: Leer VERSION
+        id: v
+        run: |
+          V="$(tr -d '[:space:]' < VERSION)"
+          if ! printf '%s' "$V" | grep -Eq '^v[0-9]+(\.[0-9]+){1,4}$'; then
+            echo "::error::VERSION no tiene el formato esperado (vX.YY.Z…): '$V'"; exit 1
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/$V" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "El tag $V ya existe: no hay nada que hacer."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Crear el tag y el release
+        if: steps.v.outputs.exists == 'false'
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$V" -m "brain $V" "$SHA"
+          git push origin "refs/tags/$V"
+          gh release create "$V" --verify-tag --title "brain $V" --generate-notes \
+            --notes "Changelog: https://lautaro005.github.io/brain/changelog/ · Security policy: https://github.com/${GITHUB_REPOSITORY}/security/policy"
+      - name: Armar los instaladores (release.yml)
+        if: steps.v.outputs.exists == 'false'
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: gh workflow run release.yml --ref main -f tag="$V"
