@@ -46,10 +46,11 @@ jobs:
           RANGE: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000') && format('{0}..{1}', github.event.before, github.sha) || '' }}
         run: |
           GL=8.28.0
-          curl -sSfL -o gl.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GL}/gitleaks_${GL}_linux_x64.tar.gz"
+          F="gitleaks_${GL}_linux_x64.tar.gz"
+          curl -sSfL -o "$F" "https://github.com/gitleaks/gitleaks/releases/download/v${GL}/$F"
           curl -sSfL -o sums.txt "https://github.com/gitleaks/gitleaks/releases/download/v${GL}/gitleaks_${GL}_checksums.txt"
-          grep " gitleaks_${GL}_linux_x64.tar.gz\$" sums.txt | sha256sum -c -
-          tar -xzf gl.tgz gitleaks
+          grep " $F\$" sums.txt | sha256sum -c -
+          tar -xzf "$F" gitleaks
           if [ -n "$RANGE" ]; then
             ./gitleaks git --redact --no-banner -v --log-opts="$RANGE" .
           else

@@ -1011,3 +1011,7 @@ Logo, docs, README, changelog, CLAUDE.md. `VERSION` v0.03.4; Tauri/Cargo `0.3.4`
 Docs (Familia WorkStudio: fila y sección de llama.cpp; Privacidad y seguridad), changelog, README, CLAUDE.md, `chat.APP_GUIDE` (es/en). `VERSION` v0.03.5; Tauri/Cargo `0.3.5`.
 
 **Verificado**: `pytest -q tests` (nuevo `tests/test_v035.py`: validación de URL y clave, búsqueda automática, modelos y contexto, streaming con clave contra un llama-server falso, API del dashboard y headers), `scripts/check_site.py`, `pip-audit` sin avisos fuera de los de chromadb. **No probado**: la app llama.cpp real de WorkStudio ni un `llama-server` real; `security.yml` y `auto-tag.yml` corren recién en GitHub (gitleaks no se pudo correr en el sandbox).
+
+## 2026-12-07 — v0.03.5: arreglo de security.yml
+
+`.github/workflows/security.yml`: el job de gitleaks bajaba el archivo como `gl.tgz` y `sha256sum -c` buscaba el nombre original; ahora se baja con su nombre. Sin cambios en la app.
