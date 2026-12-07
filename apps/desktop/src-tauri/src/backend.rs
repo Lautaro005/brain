@@ -152,9 +152,12 @@ impl Backend {
     }
 
     fn agent(&self) -> ureq::Agent {
-        ureq::AgentBuilder::new()
-            .timeout(Duration::from_secs(4))
+        // ureq 3: sin proxy (leería HTTP(S)_PROXY del entorno y mandaría 127.0.0.1 por ahí).
+        ureq::Agent::config_builder()
+            .timeout_global(Some(Duration::from_secs(4)))
+            .proxy(None)
             .build()
+            .into()
     }
 
     pub fn get_json(&self, path: &str) -> Result<Value, String> {
@@ -162,15 +165,16 @@ impl Backend {
             .get(&format!("{}{path}", self.url()))
             .call()
             .map_err(|e| e.to_string())?
-            .into_json::<Value>()
+            .body_mut()
+            .read_json::<Value>()
             .map_err(|e| e.to_string())
     }
 
     fn post_quit(&self) -> Result<(), String> {
         self.agent()
             .post(&format!("{}/api/quit", self.url()))
-            .set("X-Brain", "1")
-            .send_string("{}")
+            .header("X-Brain", "1")
+            .send("{}")
             .map(|_| ())
             .map_err(|e| e.to_string())
     }

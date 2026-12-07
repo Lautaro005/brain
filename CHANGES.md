@@ -1015,3 +1015,7 @@ Docs (Familia WorkStudio: fila y sección de llama.cpp; Privacidad y seguridad),
 ## 2026-12-07 — v0.03.5: arreglo de security.yml
 
 `.github/workflows/security.yml`: el job de gitleaks bajaba el archivo como `gl.tgz` y `sha256sum -c` buscaba el nombre original; ahora se baja con su nombre. Sin cambios en la app.
+
+## 2026-12-07 — Dependencias de Rust de la app (reemplaza el PR #32 de Dependabot)
+
+`apps/desktop/src-tauri/Cargo.toml` y `Cargo.lock`: el grupo `rust` de Dependabot (tauri 2.12.5, tauri-build 2.7.6, tauri-plugin-notification 2.8.1, opener 2.7.3, single-instance 2.5.5, signal-hook 0.4.6 y ureq 3.5.2). ureq 3 cambió la API y el PR no compilaba: `src/backend.rs` pasa a `Agent::config_builder()` (`timeout_global`), `.header()`, `.send()` y `body_mut().read_json()`. Se apaga el proxy del entorno (`proxy(None)`): ureq 3 lee `HTTP(S)_PROXY` por defecto y podría mandar los pedidos a `127.0.0.1` por un proxy. Sin cambios de versión. **Verificado**: `cargo clippy --all-targets -D warnings` en Linux; macOS y Windows los compila el CI.
