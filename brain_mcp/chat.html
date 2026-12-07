@@ -332,6 +332,10 @@ const I18N = {
     maxRounds: "Se cortó después de varias acciones seguidas.", delConfirm: "¿Borrar este chat del historial?", del: "Borrar chat",
     actions: n => n === 1 ? "1 acción" : `${n} acciones`, args: "Argumentos", result: "Resultado", running: "ejecutando…",
     err: { ollama: "Ollama no está corriendo. Prendelo desde el Panel.", no_model: "Elegí un modelo instalado.", empty: "Escribí un mensaje.",
+      llamacpp_off: "llama.cpp está apagado en Ajustes → Chat y modelos.", llamacpp_down: "llama.cpp no responde: abrí la app llama.cpp o llama-server.",
+      llamacpp_auth: "llama.cpp pide una clave: cargala en Ajustes → Chat y modelos.", llamacpp_http: "llama.cpp devolvió un error.",
+      llamacpp_no_pull: "Los modelos de llama.cpp se bajan desde su propia interfaz.",
+      lmstudio_off: "LM Studio está apagado en Ajustes.", lmstudio_down: "LM Studio no responde.", lmstudio_no_pull: "Los modelos de LM Studio se bajan desde LM Studio.",
       chroma: "Chroma no está corriendo.", not_found: "Ese chat ya no existe.", nothing_to_compact: "Todavía no hay nada que compactar en este chat.",
       opencue_missing: "OpenCue no está instalada en esta compu (o no tiene agentes).", opencue_start: "No pude abrir la app de OpenCue: abrila y volvé a probar.",
       agent_not_found: "Ese agente de OpenCue ya no existe.", agent_timeout: "El agente de OpenCue tardó demasiado en responder.",
@@ -395,6 +399,10 @@ const I18N = {
     maxRounds: "Stopped after several actions in a row.", delConfirm: "Delete this chat from history?", del: "Delete chat",
     actions: n => n === 1 ? "1 action" : `${n} actions`, args: "Arguments", result: "Result", running: "running…",
     err: { ollama: "Ollama isn't running. Turn it on from the Dashboard.", no_model: "Pick an installed model.", empty: "Write a message.",
+      llamacpp_off: "llama.cpp is turned off in Settings → Chat and models.", llamacpp_down: "llama.cpp isn't answering: open the llama.cpp app or llama-server.",
+      llamacpp_auth: "llama.cpp wants a key: add it in Settings → Chat and models.", llamacpp_http: "llama.cpp returned an error.",
+      llamacpp_no_pull: "llama.cpp models are downloaded from its own interface.",
+      lmstudio_off: "LM Studio is turned off in Settings.", lmstudio_down: "LM Studio isn't answering.", lmstudio_no_pull: "LM Studio models are downloaded in LM Studio.",
       chroma: "Chroma isn't running.", not_found: "That chat no longer exists.", nothing_to_compact: "There's nothing to compact in this chat yet.",
       opencue_missing: "OpenCue isn't installed on this computer (or it has no agents).", opencue_start: "I couldn't open the OpenCue app: open it and try again.",
       agent_not_found: "That OpenCue agent no longer exists.", agent_timeout: "The OpenCue agent took too long to answer.",
@@ -489,7 +497,7 @@ async function api(path, body) {
   if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
   return j;
 }
-const errText = r => (T.err[r.code] || T.err.other) + (["other", "ollama_http", "pull_failed", "agent_error"].includes(r.code) ? ` ${r.detail || ""}` : "");
+const errText = r => (T.err[r.code] || T.err.other) + (["other", "ollama_http", "llamacpp_http", "lmstudio_http", "pull_failed", "agent_error"].includes(r.code) ? ` ${r.detail || ""}` : "");
 // Las respuestas pueden traer HTML (tablas, <details>, <mark>, un <svg>…). Se sanitiza con DOMPurify y además:
 // sin formularios, iframes ni <style>; imágenes solo del propio brain (/api/…) o data:, así una página
 // guardada con instrucciones escondidas no puede hacer que el modelo filtre datos en la URL de una imagen;

@@ -989,3 +989,25 @@ Logo, docs, README, changelog, CLAUDE.md. `VERSION` v0.03.4; Tauri/Cargo `0.3.4`
 - CLAUDE.md, changelog, SECURITY.md (versión). `VERSION` v0.03.4.3; Tauri/Cargo `0.3.4-3`.
 
 **Verificado**: `pytest -q tests` (156; nuevo `tests/test_v03403.py`, que falla con el `graph.py` anterior: 6 de 7), prueba en el navegador con una nota con un wikilink de 300 caracteres (el grafo se dibuja, con d3 local) y sin errores de consola.
+
+## 2026-12-07 — v0.03.5: llama.cpp en el chat, hardening del dashboard, CI de seguridad y tags automáticos
+
+**Por qué**: el usuario pidió que las apps de la familia WorkStudio estén bien conectadas entre sí (como Google Workspace), que se use la skill de hardening SOC 2 / ISO 27001 en cada app, subir versión con changelog/README/SECURITY y un workflow que haga el tag solo. WorkStudio ya suma la app «llama.cpp» (`llama-server` en 127.0.0.1:9931) y OpenBlocks ya usa sus modelos; brain no.
+
+**llama.cpp** (`brain_mcp/llamacpp.py` nuevo, `llm_providers.py`, `chat.py`, `chat.html`, `dashboard.py`, `dashboard.html`, `family.py`, `brain_mcp/assets/family/llamacpp.svg` copiado de WorkStudio):
+- Proveedor `llamacpp:<modelo>` por la API OpenAI-compatible (streaming + tools), con búsqueda automática en :9931 y :8080, URL local opcional y clave opcional (600, nunca se devuelve). Contexto desde `/props`.
+- Ajustes → Chat y modelos → tarjeta llama.cpp; Ajustes → Familia WorkStudio → tarjeta llama.cpp con «Abrir» (su interfaz web; arranca `llama-server` en 127.0.0.1:9931 si no corre).
+- Textos de error de LM Studio que faltaban en el chat (`lmstudio_off/_down/_no_pull`).
+
+**Hardening** (revisión con la skill hardening-webapps-soc2-iso27001, modo C acotado; ningún hallazgo crítico ni alto en el código):
+- `dashboard.py`: headers de seguridad en todas las respuestas (`SECURITY_HEADERS`: nosniff, XFO SAMEORIGIN, no-referrer, CORP same-origin, Permissions-Policy, CSP `frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`) y `Server: brain` sin versión de Python. [SOC 2 CC6.6 · ISO A.8.26 · OWASP A02]
+- `uv.lock`: `filelock` 4.2.5 → 4.3.3 y `lxml-html-clean` 0.4.5 → 0.4.7 (avisos de `pip-audit`). `chromadb` 1.5.9 tiene avisos sin versión arreglada: riesgo aceptado y documentado (Chroma solo en 127.0.0.1, sin `trust_remote_code` ni RBAC). [CC7.1 · A.8.8 · A03]
+- `.github/workflows/security.yml` (pip-audit + gitleaks con checksum verificado; semanal y en cada cambio) y `.github/dependabot.yml` (uv, github-actions, cargo). [CC7.1, CC8.1 · A.8.8, A.8.25]
+- SECURITY.md: alcance de llama.cpp y de los headers, sección «How brain is built and released» (CI, SLA de parcheo, tags, riesgo aceptado de Chroma, pendientes: acciones sin fijar por SHA y app sin firmar). README y docs (Privacidad y seguridad) igual.
+- Pendiente (no verificable o fuera del código): branch protection con revisión obligatoria en `main`, fijar las acciones por SHA, firmar la app de escritorio, CSP con `script-src` (requiere sacar los scripts inline).
+
+**Tag automático** (`.github/workflows/auto-tag.yml`): al terminar el CI de un push a main en verde, si `VERSION` no tiene tag crea tag anotado + release (`--generate-notes`) y lanza `release.yml` con `gh workflow run` (un release creado con `GITHUB_TOKEN` no dispara otros workflows). Idempotente; también a mano (`workflow_dispatch`).
+
+Docs (Familia WorkStudio: fila y sección de llama.cpp; Privacidad y seguridad), changelog, README, CLAUDE.md, `chat.APP_GUIDE` (es/en). `VERSION` v0.03.5; Tauri/Cargo `0.3.5`.
+
+**Verificado**: `pytest -q tests` (nuevo `tests/test_v035.py`: validación de URL y clave, búsqueda automática, modelos y contexto, streaming con clave contra un llama-server falso, API del dashboard y headers), `scripts/check_site.py`, `pip-audit` sin avisos fuera de los de chromadb. **No probado**: la app llama.cpp real de WorkStudio ni un `llama-server` real; `security.yml` y `auto-tag.yml` corren recién en GitHub (gitleaks no se pudo correr en el sandbox).

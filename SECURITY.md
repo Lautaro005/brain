@@ -8,7 +8,7 @@ Only the latest release gets security fixes, on macOS, Linux and Windows. Update
 
 | Version | Supported |
 |---|---|
-| Latest release (currently `v0.03.4.3`) | ✅ |
+| Latest release (currently `v0.03.5`) | ✅ |
 | Older releases | ❌ |
 
 ## Reporting a vulnerability
@@ -44,7 +44,17 @@ brain's own code in this repository, in particular:
 - **Chat settings stored locally**: the chat system prompt, context settings and notification settings stay on your machine (browser storage and `data/`); a way to read or change them from a website is a vulnerability. The chat's fixed app context and the skills you run with `/` come from brain itself and from your own vault.
 - **LM Studio URL** (`brain_mcp/lmstudio.py`, `data/lmstudio.json`, `600`): only `http`/`https` on `127.0.0.1`, `localhost`, `::1` or `*.local` are accepted; brain never sends your vault to that URL except the normal chat API calls you trigger. A way to point chat at an arbitrary remote host through the dashboard is a vulnerability.
 - **Desktop app** (`apps/desktop`, Tauri; installers in the release): a shell around the dashboard. It only talks to `http://127.0.0.1:<dashboard port>` (GET `/api/version`, `/api/app`, `/api/activity`, `/api/graph`; POST `/api/quit` with `X-Brain: 1`), starts the dashboard by running the installed `brain.sh` / `brain.ps1` (never a command received from a page or the network) and stops it on quit only if it started it. The dashboard page inside the app can call only the app's own commands (`test_notification`, `open_view`, …): no file, shell or plugin permissions are granted to remote content (`capabilities/dashboard.json`), links to other sites open in the system browser, and the notch panel is a local page with no network access (strict CSP). The graph it draws is fetched by the app process, not by the page. On macOS the panel is a transparent, always-on-top window so its black can sit in the notch and grow downward; it does not read anything beyond the dashboard API. It writes its own log to `data/logs/app.log` (no vault content beyond change paths in notification texts). The app is not code-signed yet. A way for a web page to use the app's commands beyond those, or to make the app run something other than brain's own scripts, is a vulnerability.
+- **llama.cpp** (`brain_mcp/llamacpp.py`, `data/llamacpp.json`, `600`): like LM Studio, only `http`/`https` URLs on `127.0.0.1`, `localhost`, `::1` or `*.local` (no user, password or path) are accepted; with the URL empty brain only probes `127.0.0.1:9931` and `127.0.0.1:8080`. The optional API key is sent only to that server as `Authorization: Bearer` and is never returned by the dashboard API (`has_key` only). **Open** on its family card starts the `llama-server` found on your `PATH`, bound to `127.0.0.1`.
+- **Dashboard response headers**: every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer`, `Cross-Origin-Resource-Policy: same-origin`, a restrictive `Permissions-Policy` and `Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`, and the `Server` header has no version. The CSP doesn't restrict scripts yet (the dashboard uses inline scripts); vault and model content is still rendered through DOMPurify.
 - **App settings** (`data/app_settings.json`): which changes notify, whether the alert is a system notification or the notch (`channel`), and close-to-tray; written only by the dashboard (POST with `X-Brain: 1`).
+
+## How brain is built and released
+
+- Every change lands through a pull request; the **CI** workflow runs the tests, the MCP smoke test and the installers on macOS, Linux and Windows.
+- The **Security** workflow (`.github/workflows/security.yml`) runs on every pull request, every push to `main` and weekly: `pip-audit` over `uv.lock` and `gitleaks` over the new commits (the whole history on the weekly run). **Dependabot** opens weekly update PRs for Python, GitHub Actions and Rust. Target fix times for issues in brain or its dependencies: critical 7 days, high 30 days, medium 90 days.
+- Releases are tagged automatically (`.github/workflows/auto-tag.yml`): when CI passes on `main` with a `VERSION` that has no tag yet, it creates the tag and the release and starts `release.yml`, which builds every installer in GitHub Actions. Nothing is built or published from a personal computer.
+- **Accepted risk, reviewed on each Chroma release:** `chromadb` has advisories without a fixed version (PYSEC-2026-311, -3813, -3814, -3815: code injection through `trust_remote_code` and multi-tenant RBAC). brain runs Chroma only on `127.0.0.1`, doesn't use `trust_remote_code` or Chroma's auth/RBAC, and these IDs are the only ones the audit ignores.
+- Not done yet: GitHub Actions are pinned by version tag, not by commit SHA, and the desktop app isn't code-signed.
 
 ## Out of scope
 

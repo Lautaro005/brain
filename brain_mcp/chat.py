@@ -136,7 +136,8 @@ y los índices, el historial y los ajustes en data/.
   OpenBlocks (la app de notas); Ajustes → Familia WorkStudio muestra AI WorkStudio, OpenCue, Lumina y OpenBlocks con
   su logo y las abre. La memoria de los agentes (de OpenCue y otros) va en la carpeta agents/ (type Agent), no en projects/.
 - Ajustes: versión y actualizaciones (con «Actualizar y reiniciar» cuando hay una versión nueva), orden del
-  menú, modelo y contexto del chat (Ollama y, si está configurado, LM Studio con su URL local; en el selector
+  menú, modelo y contexto del chat (Ollama, LM Studio con su URL local y llama.cpp, que se encuentra solo si la app llama.cpp de WorkStudio o
+  llama-server están abiertos; en el selector
   del chat cada modelo muestra «Proveedor · nombre»), instrucciones propias para el chat, notificaciones del
   sistema, backup y restauración, formato de las notas (completar type/created/updated en notas viejas) y colores del grafo.
 - App de escritorio (macOS, Linux y Windows; `brain app`): el mismo dashboard en su ventana, con un ícono en la barra
@@ -213,7 +214,8 @@ vault/ and the indexes, history and settings in data/.
   Settings → WorkStudio family shows AI WorkStudio, OpenCue, Lumina and OpenBlocks with their logo and opens them.
   The memory of agents (OpenCue's and others) goes in the agents/ folder (type Agent), not in projects/.
 - Settings: version and updates (with "Update and restart" when a new version is out), menu order, chat model
-  and context (Ollama and, when configured, LM Studio with its local server URL; the chat picker shows
+  and context (Ollama, LM Studio with its local server URL, and llama.cpp, found on its own when WorkStudio's llama.cpp
+  app or llama-server is open; the chat picker shows
   "Provider · name" for each model), custom chat instructions, system notifications, backup and restore, note
   format (fill in type/created/updated on older notes) and graph colors.
 - Desktop app (macOS, Linux and Windows; `brain app`): the same dashboard in its own window, with a menu-bar or
@@ -315,14 +317,15 @@ def _is_embedding(m: dict) -> bool:
 
 
 def models() -> list[dict]:
-    """Modelos de chat: Ollama y LM Studio (si está configurado). `name` = proveedor:id; `label` para la UI."""
+    """Modelos de chat: Ollama, LM Studio y llama.cpp (si están). `name` = proveedor:id; `label` para la UI."""
+    from . import llamacpp as _lc
     from . import llm_providers
-
     from . import lmstudio as _lm
 
     out = llm_providers.list_chat_models()
     agents = family.chat_models()  # los agentes de OpenCue: hablan con el contexto de brain (ver _run_agent)
-    if not out and not agents and not llm_providers.ollama_healthy() and not _lm.healthy():
+    if not out and not agents and not llm_providers.ollama_healthy() and not _lm.healthy() \
+            and not _lc.base_url():
         raise ChatError("ollama")
     return out + agents
 
@@ -429,8 +432,8 @@ def pull(model: str) -> None:
     from . import llm_providers
 
     prov, mid = llm_providers.parse_ref(model)
-    if prov == llm_providers.PROVIDER_LMSTUDIO:
-        raise ChatError("lmstudio_no_pull")
+    if prov in llm_providers.OPENAI_PROVIDERS:
+        raise ChatError(f"{prov}_no_pull")
     try:
         r = requests.post(f"{OLLAMA}/api/pull", json={"model": mid, "stream": False}, timeout=None)
     except requests.ConnectionError as e:
@@ -842,7 +845,7 @@ def _run_tool(name: str, args: dict, valid: set[str]) -> tuple[str, bool]:
 # ---------- conversación ----------
 
 def _stream(model: str, messages: list[dict], tools: list[dict] | None, num_ctx: int = 0, options: dict | None = None):
-    """Stream del proveedor del modelo (Ollama o LM Studio). Devuelve chunks al estilo Ollama."""
+    """Stream del proveedor del modelo (Ollama, LM Studio o llama.cpp). Devuelve chunks al estilo Ollama."""
     from . import llm_providers
 
     yield from llm_providers.stream_chat(model, messages, tools, num_ctx, options)

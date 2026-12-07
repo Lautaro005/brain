@@ -14,7 +14,7 @@ os.environ.setdefault("BRAIN_AUTO_ABOUT", "off")  # el resumen del perfil en seg
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    from brain_mcp import appmode, backup, chat, connectors, family, graph, history, keyword_store, lmstudio, oauth, remote, vault
+    from brain_mcp import appmode, backup, chat, connectors, family, graph, history, keyword_store, llamacpp, lmstudio, oauth, remote, vault
 
     data = tmp_path / "data"
     v = (tmp_path / "vault")
@@ -37,6 +37,12 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(lmstudio, "DATA", data)
     monkeypatch.setattr(lmstudio, "CONFIG", data / "lmstudio.json")
     lmstudio._CACHE["key"] = None
+    monkeypatch.setattr(llamacpp, "DATA", data)
+    monkeypatch.setattr(llamacpp, "CONFIG", data / "llamacpp.json")
+    monkeypatch.setattr(llamacpp, "DEFAULT_PORTS", ())  # sin buscar servers reales en 9931/8080
+    llamacpp._CACHE["key"] = None
+    llamacpp._FOUND.update(at=0.0, url=None)
+    llamacpp._CTX.clear()
     monkeypatch.setattr(family, "DATA", data)
     monkeypatch.setattr(family, "CONFIG", data / "family.json")
     monkeypatch.setenv("BRAIN_FAMILY_HOME", str(tmp_path / "home"))  # nada de las apps reales del usuario

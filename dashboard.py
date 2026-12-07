@@ -230,7 +230,7 @@ def _chat_get(path: str, q: dict) -> dict:
 
 def _chat_context() -> dict:
     """Ajustes → Contexto: la regla guardada y cada modelo con su máximo y lo que usa."""
-    from brain_mcp import lmstudio
+    from brain_mcp import llamacpp, lmstudio
 
     settings = chat.ctx_settings()
     try:
@@ -239,6 +239,7 @@ def _chat_context() -> dict:
         models, ollama = [], False
     lm_on = lmstudio.load()["enabled"] and lmstudio.healthy()
     return {"ok": True, "settings": settings, "models": models, "ollama": ollama, "lmstudio": lm_on,
+            "llamacpp": bool(llamacpp.base_url()),
             "default_cap": chat.CHAT_CTX, "min": chat.MIN_CTX, "max": chat.MAX_CTX_SETTING}
 
 
@@ -375,12 +376,33 @@ def _factcheck_post(action: str, body: dict) -> dict:
 
 VENDOR = {f"/vendor/{n}": n for n in ("d3.min.js", "marked.min.js", "purify.min.js")}
 
+# Headers de seguridad en TODAS las respuestas (v0.03.5). La CSP no limita los scripts (el dashboard usa
+# scripts inline), pero sí quién puede enmarcar la página, <object>/<embed>, <base> y a dónde van los formularios.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()",
+    "Content-Security-Policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+}
+
+
 class Handler(BaseHTTPRequestHandler):
+    server_version = "brain"  # sin versión de Python en el header Server
+    sys_version = ""
+
+    def end_headers(self) -> None:
+        sent = b"".join(getattr(self, "_headers_buffer", [])).lower()
+        for k, v in SECURITY_HEADERS.items():
+            if f"\r\n{k.lower()}:".encode() not in sent:
+                self.send_header(k, v)
+        super().end_headers()
+
     def _send(self, code: int, body: bytes, ctype: str) -> None:
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Frame-Options", "SAMEORIGIN")
         self.end_headers()
         self.wfile.write(body)
 
@@ -515,6 +537,10 @@ class Handler(BaseHTTPRequestHandler):
                 from brain_mcp import lmstudio
 
                 self._json({"ok": True, **lmstudio.public(), "healthy": lmstudio.healthy()})
+            elif u.path == "/api/llamacpp":  # llama.cpp (llama-server / app de WorkStudio): la clave nunca sale
+                from brain_mcp import llamacpp
+
+                self._json({"ok": True, **llamacpp.public(), **llamacpp.status()})
             elif u.path == "/api/activity":  # para las notificaciones del sistema (Ajustes → Notificaciones)
                 self._json(history.since(int(q.get("after", ["-1"])[0])))
             elif u.path == "/api/remote":
@@ -623,6 +649,14 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     self._json({"ok": True, **lmstudio.save(body), "healthy": lmstudio.healthy()})
                 except lmstudio.LmStudioError as e:
+                    self._json({"ok": False, "code": e.code, "detail": e.detail})
+            elif u.path == "/api/llamacpp":
+                from brain_mcp import llamacpp
+
+                try:
+                    llamacpp.save(body)
+                    self._json({"ok": True, **llamacpp.public(), **llamacpp.status()})
+                except llamacpp.LlamaCppError as e:
                     self._json({"ok": False, "code": e.code, "detail": e.detail})
             elif u.path == "/api/version/check":
                 try:
