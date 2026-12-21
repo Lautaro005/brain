@@ -120,10 +120,11 @@ def _remote_info() -> dict:
     if t.get("fatal"):
         err = t["fatal"]
     return {"ok": True, **remote.public(t["link"] if t["status"] == "running" else None), "tunnel": t, "mcp": m,
-            "error": err[-300:] if err else None, "awake": KEEP_AWAKE.active(), "awake_method": KEEP_AWAKE.method}
+            "error": err[-300:] if err else None, "awake": KEEP_AWAKE.active(), "awake_method": KEEP_AWAKE.method,
+            **remote.funnel_state(), "workstudio": family.workstudio_installed()}
 
 
-def _remote_start() -> None:
+def _remote_start(takeover: bool = False) -> None:
     if not remote.tool_path():
         raise remote.RemoteError(remote.missing_code())  # no_tailscale · no_ngrok · no_cloudflared
     remote.tunnel_command()  # valida el modo (named sin token/hostname) antes de prender nada
@@ -131,10 +132,22 @@ def _remote_start() -> None:
     if m.status() == "external":
         # otro programa ocupa el puerto: publicarlo con el túnel lo dejaría en internet sin el token de brain
         raise remote.RemoteError("busy", f"127.0.0.1:{remote.PORT}")
+    tailscale = remote.load()["mode"] == "tailscale"
+    if tailscale and not t.ours():
+        # una sola URL de Tailscale por compu: si la tiene otra app de la familia, la toma solo si el usuario dijo
+        # que sí (takeover); la otra la suelta sola al ver la marca (remote.take_funnel)
+        if takeover:
+            remote.take_funnel()
+        holder = remote.tailscale_holder()
+        if holder and holder != remote.ME:
+            remote.mark_taken(holder)
+            raise remote.RemoteError("funnel_taken", holder)
     if m.status() in ("stopped", "error"):
         m.start()
     if not t.ours():
         t.start()
+        if tailscale:
+            remote.write_claim()
     remote.set_enabled(True)
     WATCHDOG.start()  # lo mantiene vivo aunque la compu se duerma (services.RemoteWatchdog)
 
@@ -153,12 +166,13 @@ def _remote_post(action: str, body: dict) -> dict:
     """/api/remote/start · stop · reconnect · settings · regenerate · install"""
     try:
         if action == "start":
-            _remote_start()
+            _remote_start(takeover=bool(body.get("takeover")))
         elif action == "stop":
             remote.set_enabled(False)  # primero: así el watchdog no vuelve a prender lo que se está apagando
             SERVICES["tunnel"].stop()
             SERVICES["remote_mcp"].stop()
             KEEP_AWAKE.stop()
+            remote.release_claim()
         elif action == "reconnect":
             _remote_reconnect()
         elif action == "settings":

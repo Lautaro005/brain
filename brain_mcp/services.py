@@ -496,6 +496,17 @@ class RemoteWatchdog:
         if slept:
             self.woke_at = now
             self.tunnel.logs.append("[brain] la compu se despertó: reviso el túnel")
+        tailscale = cfg.get("mode") == "tailscale"
+        other = remote.displaced_by(remote.read_claim(), remote.holds_funnel()) if tailscale else None
+        if other:
+            # otra app de la familia tomó la URL de Tailscale (hay una sola por compu): brain la suelta y lo avisa
+            remote.set_enabled(False)
+            self.tunnel.stop()
+            self.mcp.stop()
+            self.awake.stop()
+            remote.mark_displaced(other)
+            log.info("acceso remoto: %s tomó la URL de Tailscale; se apagó el de brain", other)
+            return "displaced"
         if self.mcp.status() == "external":
             return None  # otro programa tomó el puerto: no se publica (lo avisa la tarjeta)
         did = None
@@ -510,11 +521,18 @@ class RemoteWatchdog:
         if t.fatal and not t.ours():
             return did  # no se arregla reabriéndolo (falta el login, el token no sirve…): lo dice la tarjeta
         if not t.ours():
+            if tailscale:
+                holder = remote.tailscale_holder()
+                if holder and holder != remote.ME:
+                    remote.mark_taken(holder)  # la tiene otra app: tomarla es decisión del usuario (la tarjeta)
+                    return did
             if now - self.last_restart >= (self.BACKOFF if self.fails >= 3 else self.MIN_GAP):
                 try:
                     self.last_restart, self.fails = now, self.fails + 1
                     t.restarts += 1
                     t.start()
+                    if tailscale:
+                        remote.write_claim()
                     t.logs.append("[brain] cloudflared se había cerrado: lo volví a abrir")
                     return "tunnel_started"
                 except Exception as e:
