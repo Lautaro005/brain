@@ -1032,3 +1032,7 @@ Docs (Familia WorkStudio: fila y sección de llama.cpp; Privacidad y seguridad),
 **Verificado**: `uv run pytest -q tests` (nuevo `tests/test_v0351.py`; el conftest aísla la marca y `_serve_status`). A mano con un `tailscale` falso: brain con WorkStudio en el 443 muestra el aviso, «Usar en brain» toma la URL cuando la otra la suelta, y una marca más nueva de WorkStudio apaga el acceso de brain con el aviso. No se probó con Tailscale real.
 
 `VERSION` v0.03.5.1; Tauri/Cargo `0.3.5-1`; changelog del sitio.
+
+## 2026-12-21 — test inestable de llama.cpp en macOS
+
+`tests/test_v035.py::test_stream_chat_with_key` fallaba en el CI de macOS con «Connection reset by peer»: el llama-server falso contestaba 401 a un POST sin leer el cuerpo, y macOS cierra ese socket con RST. Ahora `FakeLlama.do_POST` lee el cuerpo antes de chequear la clave y el 401 lleva `Content-Length`. Solo cambia el test; la app no.
