@@ -34,6 +34,9 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(remote, "DATA", data)
     monkeypatch.setattr(remote, "CONFIG", data / "remote.json")
     monkeypatch.setattr(remote, "BIN", data / "bin")
+    monkeypatch.setattr(remote, "FAMILY_CLAIM", tmp_path / "home" / ".workstudio-family" / "funnel.json")
+    monkeypatch.setattr(remote, "_serve_status", lambda: {})  # nada del Tailscale real
+    remote._FUNNEL.update(at=0, displaced_by=None, taken_by=None)
     monkeypatch.setattr(lmstudio, "DATA", data)
     monkeypatch.setattr(lmstudio, "CONFIG", data / "lmstudio.json")
     lmstudio._CACHE["key"] = None

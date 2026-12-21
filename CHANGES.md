@@ -1019,3 +1019,16 @@ Docs (Familia WorkStudio: fila y sección de llama.cpp; Privacidad y seguridad),
 ## 2026-12-07 — Dependencias de Rust de la app (reemplaza el PR #32 de Dependabot)
 
 `apps/desktop/src-tauri/Cargo.toml` y `Cargo.lock`: el grupo `rust` de Dependabot (tauri 2.12.5, tauri-build 2.7.6, tauri-plugin-notification 2.8.1, opener 2.7.3, single-instance 2.5.5, signal-hook 0.4.6 y ureq 3.5.2). ureq 3 cambió la API y el PR no compilaba: `src/backend.rs` pasa a `Agent::config_builder()` (`timeout_global`), `.header()`, `.send()` y `body_mut().read_json()`. Se apaga el proxy del entorno (`proxy(None)`): ureq 3 lee `HTTP(S)_PROXY` por defecto y podría mandar los pedidos a `127.0.0.1` por un proxy. Sin cambios de versión. **Verificado**: `cargo clippy --all-targets -D warnings` en Linux; macOS y Windows los compila el CI.
+
+## 2026-12-21 — v0.03.5.1: una sola URL de Tailscale para la familia y recomendación de WorkStudio
+
+**Por qué**: el usuario vio que las URLs de Tailscale de Spaces (`:10000`) y WorkStudio (`:8443`) daban «not found» en las IAs de la nube, mientras la de brain (443, sin puerto) andaba. Pidió que todas publiquen sin puerto, que si una app quiere la URL que tiene otra se dé de baja la otra (o se conecte por WorkStudio), y que brain y Spaces recomienden conectar por WorkStudio cuando está instalado.
+
+**Cómo** (`brain_mcp/remote.py`, `brain_mcp/services.py`, `dashboard.py`, `brain_mcp/dashboard.html`, `brain_mcp/family.py`; el mismo código en Spaces 0.1.1 y WorkStudio 0.1.12):
+- Marca compartida `~/.workstudio-family/funnel.json` (`{"owner", "at"}` en ms). La app que toma la URL la escribe (`remote.write_claim`); el watchdog de cada app (`RemoteWatchdog._tick`) la mira y, si otra la tomó después que ella (`remote.displaced_by`), apaga su acceso por URL (`enabled=False`, para túnel, server y KeepAwake) y la tarjeta lo dice (`displaced_by`). Apagar el acceso a mano borra la marca si era de brain (`release_claim`).
+- Quién tiene el 443: `tailscale serve status --json` (`remote._serve_status`, `funnel_holder`), por el puerto al que apunta el proxy (8770 brain, 8771–8801 WorkStudio, 47991 Spaces, 47890 OpenBlocks) o el dueño de la marca, o `other`. `_remote_start(takeover)` nunca toma la URL de otra app sin `takeover` (devuelve `funnel_taken` con la app); con `takeover` escribe la marca y espera hasta 20 s a que la otra la suelte (`funnel_kept` si es una versión vieja que no la conoce). El watchdog tampoco reabre el túnel si el 443 lo tiene otra app (`mark_taken`).
+- La tarjeta: cartel «Recomendado: conectá con AI WorkStudio» con «Abrir WorkStudio» (`family.workstudio_installed()`, `/api/family/open`), aviso de URL tomada con «Usar en brain (dar de baja la de X)» / «Seguir con WorkStudio», y aviso de que otra app la tomó. Textos es/en.
+
+**Verificado**: `uv run pytest -q tests` (nuevo `tests/test_v0351.py`; el conftest aísla la marca y `_serve_status`). A mano con un `tailscale` falso: brain con WorkStudio en el 443 muestra el aviso, «Usar en brain» toma la URL cuando la otra la suelta, y una marca más nueva de WorkStudio apaga el acceso de brain con el aviso. No se probó con Tailscale real.
+
+`VERSION` v0.03.5.1; Tauri/Cargo `0.3.5-1`; changelog del sitio.

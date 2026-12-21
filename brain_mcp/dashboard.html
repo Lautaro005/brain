@@ -557,6 +557,8 @@
   .remote-url .code-block { margin-bottom: 4px; }
   .remote-url pre { overflow-wrap: anywhere; white-space: pre-wrap; }
   .remote-warn { font-size: 12.5px; color: var(--text-2); border-left: 3px solid var(--text); padding: 4px 0 4px 10px; }
+  .remote-ws { display: flex; gap: 12px; align-items: center; margin-top: 10px; font-size: 12.5px; color: var(--text-2); border: 1px dashed var(--line); border-radius: 8px; padding: 8px 10px; }
+  .remote-ws .btn { flex: none; }
   .remote-changed { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--text); }
   .remote-changed span { flex: 1; min-width: 200px; }
   .remote-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -1678,7 +1680,19 @@ const I18N = {
         bad_hostname: "Ese hostname no es válido.", bad_tunnel_token: "Ese token no parece un token de túnel de Cloudflare.", bad_mode: "Tipo de túnel desconocido.",
         no_checksum: "No pude leer el SHA256 publicado por Cloudflare, así que no instalé nada. Probá más tarde o instalalo vos (brew install cloudflared / winget install Cloudflare.cloudflared).",
         checksum: "El archivo bajado no coincide con el SHA256 publicado: no se instaló.", download: "No se pudo bajar cloudflared:", unsupported_os: "Sistema no soportado:",
-        busy: "El puerto del MCP por URL está ocupado por otro programa:", other: "Error" } },
+        busy: "El puerto del MCP por URL está ocupado por otro programa:",
+        funnel_kept: "La otra app no soltó la URL de Tailscale (puede ser una versión vieja): apagá su acceso por URL a mano y volvé a probar.",
+        funnel_taken: "La URL de Tailscale la está usando otra app.", other: "Error" },
+      apps: { workstudio: "AI WorkStudio", spaces: "Spaces", openblocks: "OpenBlocks", brain: "brain", other: "otro programa" },
+      wsTip: "Recomendado: conectá con AI WorkStudio. Su URL trae brain, Spaces y el resto de la familia juntos, así tu IA se conecta una sola vez y no app por app. En WorkStudio: MCP → Usar con otra IA → Acceso por URL.",
+      wsOpen: "Abrir WorkStudio",
+      displaced: a => `${a} tomó la URL de Tailscale, así que el acceso por URL de brain se apagó: Tailscale da una sola URL por compu.`,
+      displacedWs: "Tu IA llega a brain con la URL de WorkStudio.",
+      taken: a => `La URL de Tailscale la está usando ${a}, y Tailscale da una sola por compu.`,
+      takenWs: "WorkStudio ya incluye a brain: conectá tu IA con la URL de WorkStudio y listo. Si igual la querés en brain, WorkStudio deja de publicar la suya.",
+      takenApp: a => `Si la usás en brain, ${a} deja de publicar la suya. Mejor: conectá las dos por AI WorkStudio.`,
+      takenOther: "Apagalo, o usá ngrok o Cloudflare para brain.",
+      takeover: a => `Usar en brain (dar de baja la de ${a})`, keepWs: "Seguir con WorkStudio", taking: a => `Esperando a que ${a} suelte la URL…` },
   },
   en: {
     obs: { opening: "Opening your vault in Obsidian…", added: "I added it to Obsidian's vault list.",
@@ -2070,7 +2084,19 @@ const I18N = {
         bad_hostname: "That hostname isn't valid.", bad_tunnel_token: "That doesn't look like a Cloudflare tunnel token.", bad_mode: "Unknown tunnel type.",
         no_checksum: "Couldn't read the SHA256 Cloudflare publishes, so nothing was installed. Try later or install it yourself (brew install cloudflared / winget install Cloudflare.cloudflared).",
         checksum: "The downloaded file doesn't match the published SHA256: it wasn't installed.", download: "Couldn't download cloudflared:", unsupported_os: "Unsupported system:",
-        busy: "The MCP-by-URL port is taken by another program:", other: "Error" } },
+        busy: "The MCP-by-URL port is taken by another program:",
+        funnel_kept: "The other app didn't let go of the Tailscale URL (it may be an old version): turn off its URL access by hand and try again.",
+        funnel_taken: "Another app is using the Tailscale URL.", other: "Error" },
+      apps: { workstudio: "AI WorkStudio", spaces: "Spaces", openblocks: "OpenBlocks", brain: "brain", other: "another program" },
+      wsTip: "Recommended: connect through AI WorkStudio. Its URL carries brain, Spaces and the rest of the family together, so your AI connects once instead of app by app. In WorkStudio: MCP → Use with another AI → URL access.",
+      wsOpen: "Open WorkStudio",
+      displaced: a => `${a} took the Tailscale URL, so brain's URL access turned off: Tailscale gives one URL per computer.`,
+      displacedWs: "Your AI reaches brain through WorkStudio's URL.",
+      taken: a => `${a} is using the Tailscale URL, and Tailscale gives one per computer.`,
+      takenWs: "WorkStudio already includes brain: connect your AI with WorkStudio's URL and you're done. If you still want it in brain, WorkStudio stops publishing its own.",
+      takenApp: a => `If you use it in brain, ${a} stops publishing its own. Better: connect both through AI WorkStudio.`,
+      takenOther: "Turn it off, or use ngrok or Cloudflare for brain.",
+      takeover: a => `Use in brain (turn off ${a}'s)`, keepWs: "Keep WorkStudio", taking: a => `Waiting for ${a} to let go of the URL…` },
   },
 };
 let lang = "es";
@@ -3460,9 +3486,15 @@ function renderRemote() {
   const prov = k => `<button type="button" class="remote-prov ${remoteSel === k ? "on" : ""}" data-prov="${k}" role="radio" aria-checked="${remoteSel === k}">
       <b>${esc(P.prov[k].name)}${r.mode === k ? ` <span class="remote-cur">${esc(P.current)}</span>` : ""}</b><span>${esc(P.prov[k].tag)}</span></button>`;
   const fatal = r.tunnel.fatal && st !== "on" ? (P.fatalHint[r.mode] || "") : "";
+  const appName = a => P.apps[a] || a;
+  const taken = r.mode === "tailscale" && r.funnel_taken && st !== "on" ? r.funnel_taken : "";
+  const takenBox = taken ? `<div class="remote-warn"><span>${esc(P.taken(appName(taken)))} ${esc(taken === "other" ? P.takenOther : taken === "workstudio" ? P.takenWs : P.takenApp(appName(taken)))}</span>
+      ${taken !== "other" ? `<div class="remote-row" style="margin-top:8px"><button class="btn primary" type="button" id="remote-takeover">${esc(P.takeover(appName(taken)))}</button>
+        ${taken === "workstudio" ? `<button class="btn" type="button" id="remote-keep-ws">${esc(P.keepWs)}</button>` : r.workstudio ? `<button class="btn" type="button" data-ws-open>${esc(P.wsOpen)}</button>` : ""}</div>` : ""}</div>` : "";
   box.innerHTML = `<div class="card-b">
     <div class="remote-top">
-      <div><h2>${esc(P.title)} <span class="sub">· ${esc(P.prov[r.mode].name)}</span></h2><p>${esc(P.text)}</p></div>
+      <div><h2>${esc(P.title)} <span class="sub">· ${esc(P.prov[r.mode].name)}</span></h2><p>${esc(P.text)}</p>
+        ${r.workstudio ? `<div class="remote-ws"><span>${esc(P.wsTip)}</span> <button class="btn" type="button" data-ws-open>${esc(P.wsOpen)}</button></div>` : ""}</div>
       <label class="switch ${remoteBusy ? "busy" : ""}" title="${esc(on ? P.off : P.on)}">
         <input type="checkbox" role="switch" id="remote-switch" aria-label="${esc(P.title)}" ${on ? "checked" : ""} ${remoteBusy ? "disabled" : ""}>
         <span class="track"></span></label>
@@ -3473,6 +3505,8 @@ function renderRemote() {
           ${r.url ? `<span class="pill ${r.stable ? "st-running" : "st-external"}">${esc(r.stable ? P.fixed : P.changes)}</span>` : ""}
           ${r.tunnel.managed || st === "error" ? `<button class="btn" type="button" data-logs="tunnel">${ICON.logs}${esc(P.logs)}</button>` : ""}
           ${r.enabled && ["starting", "reconnecting", "error"].includes(st) ? `<button class="btn" type="button" id="remote-reconnect">${esc(st === "error" ? P.retry : P.reconnect)}</button>` : ""}</div>
+        ${!r.enabled && r.displaced_by ? `<div class="remote-warn">${esc(P.displaced(appName(r.displaced_by)))}${r.displaced_by === "workstudio" ? " " + esc(P.displacedWs) : ""}</div>` : ""}
+        ${takenBox}
         ${r.tunnel.action_url ? `<div class="remote-warn"><span>${esc(P.tsAction)}</span> <a class="btn primary" href="${esc(r.tunnel.action_url)}" target="_blank" rel="noopener">${esc(P.tsActionBtn)}</a></div>` : ""}
         ${st === "reconnecting" ? `<div class="remote-warn">${esc(P.reconnectingNote)}</div>` : ""}
         ${changed ? `<div class="remote-warn remote-changed"><span>${esc(r.mode === "quick" ? P.urlChangedQuick : P.urlChanged)}</span> <button class="btn" type="button" id="remote-seen">${esc(P.gotIt)}</button></div>` : ""}
@@ -3498,6 +3532,11 @@ function renderRemote() {
   box.querySelectorAll("[data-logs]").forEach(b => b.onclick = () => { logSvc = b.dataset.logs; go("logs"); });
   box.querySelectorAll("[data-prov]").forEach(b => b.onclick = () => { remoteSel = b.dataset.prov; renderRemote(); });
   $("#remote-switch").onchange = e => remoteAction(e.target.checked ? "start" : "stop");
+  box.querySelectorAll("[data-ws-open]").forEach(b => b.onclick = async () => {
+    try { const o = await api("/api/family/open", { app: "workstudio" }); if (!o.ok) toast(o.detail || o.code); } catch (e) { toast(e.message); }
+  });
+  if ($("#remote-takeover")) $("#remote-takeover").onclick = () => remoteAction("start", { takeover: true }, P.taking(appName(taken)), null);
+  if ($("#remote-keep-ws")) $("#remote-keep-ws").onclick = () => remoteAction("stop");
   if ($("#remote-install")) $("#remote-install").onclick = () => remoteAction("install", {}, P.installing, P.installed);
   $("#remote-ro").onchange = e => remoteAction("settings", { read_only: e.target.checked }, null, P.saved);
   $("#remote-awake").onchange = e => remoteAction("settings", { keep_awake: e.target.checked }, null, P.saved);
@@ -3529,6 +3568,11 @@ async function remoteAction(action, body = {}, wait = null, okText = null) {
   try {
     const r = await api(`/api/remote/${action}`, body);
     if (r.ok) { remoteData = r; remoteMsg = okText ? { kind: "ok", text: okText } : null; }
+    else if (r.code === "funnel_taken") {
+      // la tiene otra app de la familia: la tarjeta lo explica con las opciones (tomarla o conectar por WorkStudio)
+      remoteMsg = null;
+      try { remoteData = await api("/api/remote"); } catch (e) { /* la próxima vuelta la trae */ }
+    }
     else remoteMsg = { kind: "err", text: remoteErr(r) };
   } catch (e) { remoteMsg = { kind: "err", text: e.message }; }
   remoteBusy = false;

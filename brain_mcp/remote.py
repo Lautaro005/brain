@@ -503,6 +503,153 @@ def tailscale_url(max_age: float = 60) -> str | None:
     return url
 
 
+# ---------- una sola URL de Tailscale para la familia ----------
+# brain, Spaces y AI WorkStudio publican en el puerto 443 de Funnel (la URL sin puerto: los puertos 8443 y 10000
+# daban URLs que las IAs de la nube muchas veces no alcanzaban), y Tailscale da una sola por compu. La app que la
+# toma escribe ~/.workstudio-family/funnel.json ({"owner": "<app>", "at": <ms>}); el watchdog de cada app mira ese
+# archivo y, si otra la tomó después, apaga su acceso por URL y lo avisa en la tarjeta. Así tomarla en una app la
+# suelta en la otra sin que las apps se hablen. Spaces y WorkStudio tienen el mismo código (remote.rs): mantener
+# el archivo, los nombres y los puertos iguales.
+
+ME = "brain"
+FAMILY_CLAIM = Path.home() / ".workstudio-family" / "funnel.json"
+TAKEOVER_WAIT = 20  # segundos que espera a que la otra app suelte la URL
+# cuándo la tomó brain (0 = no la tiene), quién se la sacó (y apagó el acceso) y quién la tiene si brain no pudo tomarla
+_FUNNEL: dict = {"at": 0, "displaced_by": None, "taken_by": None}
+
+
+def app_of_port(port: int) -> str | None:
+    """La app de la familia que escucha en ese puerto local (el de su server MCP por URL)."""
+    if port == PORT:
+        return ME
+    if port == 47991:
+        return "spaces"
+    if port == 47890:
+        return "openblocks"
+    if 8771 <= port <= 8801:
+        return "workstudio"
+    return "brain" if port == 8770 else None
+
+
+def _walk(v, key: str):
+    if isinstance(v, dict):
+        for k, x in v.items():
+            if k == key:
+                yield x
+            else:
+                yield from _walk(x, key)
+
+
+def funnel_holder(status: dict, claim: dict | None = None) -> str | None:
+    """Quién publica en el puerto 443 de Funnel según `tailscale serve status --json` (en primer o segundo
+    plano): None = libre; si no, la app (por el puerto al que apunta), el dueño del archivo o "other"."""
+    ports = {int(p) for tcp in _walk(status, "TCP") if isinstance(tcp, dict) for p in tcp if str(p).isdigit()}
+    if 443 not in ports:
+        return None
+    for web in _walk(status, "Web"):
+        for host, conf in (web.items() if isinstance(web, dict) else ()):
+            if not str(host).endswith(":443") or not isinstance(conf, dict):
+                continue
+            for h in (conf.get("Handlers") or {}).values():
+                m = re.search(r":(\d+)(?:/|$)", str((h or {}).get("Proxy") or "").split("://")[-1])
+                app = app_of_port(int(m.group(1))) if m else None
+                if app:
+                    return app
+    return (claim or {}).get("owner") or "other"
+
+
+def _serve_status() -> dict:
+    """`tailscale serve status --json` ({} sin Tailscale o si falla)."""
+    import subprocess
+
+    exe = tailscale_path()
+    if not exe:
+        return {}
+    try:
+        out = subprocess.run([exe, "serve", "status", "--json"], capture_output=True, text=True, timeout=5)
+        status = json.loads(out.stdout or "{}")
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {}
+    return status if isinstance(status, dict) else {}
+
+
+def tailscale_holder() -> str | None:
+    return funnel_holder(_serve_status(), read_claim())
+
+
+def read_claim() -> dict | None:
+    try:
+        c = json.loads(FAMILY_CLAIM.read_text(encoding="utf-8"))
+        return c if isinstance(c, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def write_claim() -> int:
+    """Marca la URL de Tailscale como de brain; devuelve el momento (ms)."""
+    import time
+
+    at = int(time.time() * 1000)
+    try:
+        FAMILY_CLAIM.parent.mkdir(parents=True, exist_ok=True)
+        tmp = FAMILY_CLAIM.with_suffix(".brain-tmp")
+        tmp.write_text(json.dumps({"owner": ME, "at": at}), encoding="utf-8")
+        os.replace(tmp, FAMILY_CLAIM)
+    except OSError:
+        pass
+    _FUNNEL.update(at=at, displaced_by=None, taken_by=None)
+    return at
+
+
+def release_claim() -> None:
+    """Al apagar el acceso por URL: devuelve la marca (si es de brain) para que nadie crea que sigue tomada."""
+    _FUNNEL.update(at=0, taken_by=None)
+    if (read_claim() or {}).get("owner") == ME:
+        try:
+            FAMILY_CLAIM.unlink()
+        except OSError:
+            pass
+
+
+def displaced_by(claim: dict | None, mine: int) -> str | None:
+    """Otra app tomó la URL después que brain (mine = cuándo la tomó brain; 0 = no la tenía)."""
+    owner = (claim or {}).get("owner") or ""
+    at = (claim or {}).get("at") or 0
+    return owner if mine and owner and owner != ME and isinstance(at, (int, float)) and at > mine else None
+
+
+def take_funnel(wait: float = TAKEOVER_WAIT) -> None:
+    """Toma la URL de la app que la tiene: escribe la marca y espera a que la suelte (su watchdog la ve)."""
+    import time
+
+    other = tailscale_holder()
+    if not other or other == ME:
+        return
+    write_claim()
+    until = time.time() + wait
+    while time.time() < until:
+        time.sleep(1)
+        if tailscale_holder() in (None, ME):
+            return
+    raise RemoteError("funnel_kept", other)  # una versión vieja de esa app no conoce la marca: se apaga a mano
+
+
+def funnel_state() -> dict:
+    return {"displaced_by": _FUNNEL["displaced_by"], "funnel_taken": _FUNNEL["taken_by"]}
+
+
+def mark_displaced(app: str) -> None:
+    _FUNNEL.update(at=0, displaced_by=app, taken_by=None)
+
+
+def mark_taken(app: str | None) -> None:
+    _FUNNEL["taken_by"] = app
+
+
+def holds_funnel() -> int:
+    return _FUNNEL["at"]
+
+
 # ---------- ngrok ----------
 # ngrok no publica checksums de sus descargas, así que brain no lo baja (la misma regla que con cloudflared: sin
 # checksum no se instala). Se usa el que instaló el usuario (brew, winget, snap…) o uno puesto en data/bin/.

@@ -296,12 +296,15 @@ def opencue_chat(agent: str, message: str, timeout: float = REPLY_TIMEOUT, start
 
 # ---------- AI WorkStudio ----------
 
-def workstudio_status() -> dict:
-    sysname = platform.system()
+def workstudio_installed() -> bool:
+    """¿Está AI WorkStudio en la compu? (sin mirar procesos: lo pregunta la tarjeta del acceso por URL seguido)."""
     app = {"Darwin": Path("/Applications/AI WorkStudio.app"), "Windows": Path(os.environ.get("LOCALAPPDATA", "")) / "AI WorkStudio",
-           }.get(sysname)
-    installed = bool(shutil.which("workstudio") or (app and app.exists()) or (_home() / ".workstudio").exists())
-    return {"installed": installed, "running": _process_running("workstudio") or _process_running("AI WorkStudio")}
+           }.get(platform.system())
+    return bool(shutil.which("workstudio") or (app and app.exists()) or (_home() / ".workstudio").exists())
+
+
+def workstudio_status() -> dict:
+    return {"installed": workstudio_installed(), "running": _process_running("workstudio") or _process_running("AI WorkStudio")}
 
 
 # ---------- OpenBlocks (v0.03.4) ----------
