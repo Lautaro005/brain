@@ -18,9 +18,11 @@ class FakeLlama(BaseHTTPRequestHandler):
 
     def _auth(self) -> bool:
         if self.key and self.headers.get("Authorization") != f"Bearer {self.key}":
+            b = b'{"error":"invalid api key"}'
             self.send_response(401)
+            self.send_header("Content-Length", str(len(b)))
             self.end_headers()
-            self.wfile.write(b'{"error":"invalid api key"}')
+            self.wfile.write(b)
             return False
         return True
 
@@ -45,9 +47,12 @@ class FakeLlama(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_POST(self):
+        # Leer el cuerpo antes de contestar: si el server cierra con datos sin leer, macOS manda un RST
+        # y el cliente ve «Connection reset by peer» en vez del 401 (test inestable en el CI de macOS).
+        raw = self.rfile.read(int(self.headers["Content-Length"]))
         if not self._auth():
             return
-        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        body = json.loads(raw)
         FakeLlama.seen.append(body)
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
