@@ -21,7 +21,9 @@ jobs:
     env:
       # chromadb: PYSEC-2026-311/3813/3814/3815 sin versión con arreglo; Chroma solo escucha en 127.0.0.1
       # y brain no usa trust_remote_code ni el RBAC multi-tenant. Revisar en cada versión nueva de Chroma.
-      IGNORE: PYSEC-2026-311 PYSEC-2026-3813 PYSEC-2026-3814 PYSEC-2026-3815
+      # orjson (lo trae chromadb): PYSEC-2026-4403/4404/4405/4406 sin versión con arreglo (todas, hasta 3.13.0).
+      # Corre en el HttpClient de brain y en el server de Chroma, solo en 127.0.0.1. Sacar en cuanto salga el arreglo.
+      IGNORE: PYSEC-2026-311 PYSEC-2026-3813 PYSEC-2026-3814 PYSEC-2026-3815 PYSEC-2026-4403 PYSEC-2026-4404 PYSEC-2026-4405 PYSEC-2026-4406
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
