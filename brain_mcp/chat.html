@@ -16,7 +16,7 @@
   :root {
     color-scheme: light;
     --bg: #ffffff; --soft: #f3f3f1; --softer: #f8f8f6; --line: #e6e6e3; --line-strong: #cfcfcc;
-    --text: #0a0a0a; --text-2: #3d3d3d; --text-3: #6b6b67; --bad: #b42318; --bad-soft: #fbeae8;
+    --text: #0a0a0a; --text-2: #3d3d3d; --text-3: #5e5e5e; --bad: #b42318; --bad-soft: #fbeae8; --add: #1a7f37;
     --shadow: 0 1px 2px rgba(10,10,10,.05), 0 8px 28px -12px rgba(10,10,10,.18);
     --bui-radius: 14px;
   }
@@ -24,14 +24,14 @@
     :root:not([data-theme="light"]) {
       color-scheme: dark;
       --bg: #191918; --soft: #252524; --softer: #1f1f1e; --line: #2a2a29; --line-strong: #3a3a38;
-      --text: #f2f2f0; --text-2: #c8c8c4; --text-3: #9a9a95; --bad: #f07167; --bad-soft: #3a1d1a;
+      --text: #f2f2f0; --text-2: #c8c8c4; --text-3: #9a9a95; --bad: #f07167; --bad-soft: #3a1d1a; --add: #4ade80;
       --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -12px rgba(0,0,0,.6);
     }
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #191918; --soft: #252524; --softer: #1f1f1e; --line: #2a2a29; --line-strong: #3a3a38;
-    --text: #f2f2f0; --text-2: #c8c8c4; --text-3: #9a9a95; --bad: #f07167; --bad-soft: #3a1d1a;
+    --text: #f2f2f0; --text-2: #c8c8c4; --text-3: #9a9a95; --bad: #f07167; --bad-soft: #3a1d1a; --add: #4ade80;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -12px rgba(0,0,0,.6);
   }
   * { box-sizing: border-box; }
@@ -138,9 +138,8 @@
   .hp-frame iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
   .hp pre { margin: 0; border: 0; border-radius: 0; }
   .gp-img { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: #fff; display: block; }
-  .gp-list { margin: 0; padding-left: 1.1em; font-size: 13.5px; } .gp-list .add { color: #1a7f37; } .gp-list .rm { color: var(--bad); }
+  .gp-list { margin: 0; padding-left: 1.1em; font-size: 13.5px; } .gp-list .add { color: var(--add); } .gp-list .rm { color: var(--bad); }
   .gp-note { font-size: 13px; color: var(--text-3); }
-  .pill.ok { background: #1a7f37; border-color: #1a7f37; color: #fff; }
   .cursor::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 4px; border-radius: 999px; background: var(--text); vertical-align: middle; animation: breathe 1.1s ease-in-out infinite; }
   @keyframes breathe { 50% { opacity: .25; transform: scale(.7); } }
 
@@ -159,7 +158,7 @@
   .call .st { width: 16px; height: 16px; border-radius: 999px; display: grid; place-items: center; flex: none; }
   .call .st svg { width: 10px; height: 10px; }
   .call.ok .st { background: var(--text); color: var(--bg); }
-  .call.err .st { background: var(--bad); color: #fff; }
+  .call.err .st { background: var(--bad); color: var(--bg); }
   .call.err summary b { color: var(--bad); }
   .call-b { margin: 2px 0 8px 32px; display: grid; gap: 6px; }
   .call-b .k { font: 700 10.5px/1 "Courier Prime", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
@@ -195,7 +194,7 @@
   .ctx { position: relative; width: 40px; height: 40px; border: 0; background: none; padding: 0; display: grid; place-items: center; flex: none; cursor: help; color: var(--text); }
   .ctx svg { width: 22px; height: 22px; transform: rotate(-90deg); }
   .ctx .track { stroke: var(--line-strong); }
-  .ctx .fill { stroke: currentColor; transition: stroke-dashoffset .35s ease; }
+  .ctx .fill { stroke: currentColor; transition: stroke-dashoffset .25s cubic-bezier(.16,1,.3,1); }
   .ctx.full { color: var(--bad); }
   .ctx .tipbox { white-space: pre-line; position: absolute; bottom: calc(100% + 10px); right: -6px; width: max-content; max-width: 260px; background: var(--text); color: var(--bg);
     font: 400 12px/1.45 "Courier Prime", monospace; padding: 8px 10px; border-radius: 10px; text-align: left; pointer-events: none;
@@ -261,6 +260,7 @@
   .prop-actions .err { color: var(--bad); }
   .cmd-chip { display: inline-block; font: 700 12px/1.6 "Courier Prime", monospace; background: var(--text); color: var(--bg); border-radius: 999px; padding: 0 8px; margin-right: 6px; }
   .hint { max-width: 740px; margin: 8px auto 0; font: 400 11.5px/1.3 "Courier Prime", monospace; color: var(--text-3); text-align: center; }
+  @media (max-width: 760px) and (pointer: coarse) { .hint { display: none; } }  /* atajos de teclado: sin teclado no dicen nada */
 
   /* ventana flotante y pantallas angostas: el historial se abre como panel */
   .pop .app, .narrow .app { grid-template-columns: 1fr; }

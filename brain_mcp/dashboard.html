@@ -17,7 +17,9 @@
     --good: #0a0a0a; --good-soft: #e6e6e3; --warn: #3d3d3d; --warn-soft: #efefec;
     --bad: #b42318; --bad-soft: #fbeae8; --idle: #5e5e5e; --idle-soft: #efefec;
     --shadow: 0 1px 0 rgba(10,10,10,.06), 0 3px 5px -2px rgba(10,10,10,.12);
-    --radius: 4px; --memory: #0a0a0a; --bui-radius: 4px; --bui-btn-radius: 3px;
+    --radius: 4px; --radius-s: 3px; --memory: #0a0a0a; --bui-radius: 4px; --bui-btn-radius: 3px;
+    --soft: var(--surface-2); --code-bg: #111110; --code-text: #d9d8d2; --add: #1a7f37;
+    --ease: cubic-bezier(.16, 1, .3, 1);  /* la misma curva de la landing */
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -28,7 +30,7 @@
       --bar: #f2f2f0; --bar-hover: #9a9a95; --grid: #232322;
       --good: #f2f2f0; --good-soft: #2a2a29; --warn: #c8c8c4; --warn-soft: #232322;
       --bad: #f07167; --bad-soft: #3a1d1a; --idle: #9a9a95; --idle-soft: #232322;
-      --shadow: 0 1px 0 rgba(0,0,0,.4), 0 3px 6px -2px rgba(0,0,0,.5); --memory: #f2f2f0;
+      --shadow: 0 1px 0 rgba(0,0,0,.4), 0 3px 6px -2px rgba(0,0,0,.5); --memory: #f2f2f0; --add: #4ade80;
     }
   }
   :root[data-theme="dark"] {
@@ -39,7 +41,7 @@
       --bar: #f2f2f0; --bar-hover: #9a9a95; --grid: #232322;
       --good: #f2f2f0; --good-soft: #2a2a29; --warn: #c8c8c4; --warn-soft: #232322;
       --bad: #f07167; --bad-soft: #3a1d1a; --idle: #9a9a95; --idle-soft: #232322;
-      --shadow: 0 1px 0 rgba(0,0,0,.4), 0 3px 6px -2px rgba(0,0,0,.5); --memory: #f2f2f0;
+      --shadow: 0 1px 0 rgba(0,0,0,.4), 0 3px 6px -2px rgba(0,0,0,.5); --memory: #f2f2f0; --add: #4ade80;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -54,9 +56,9 @@
   nav.side { position: sticky; top: 0; height: 100vh; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px;
     border-right: 1px solid var(--line); background: var(--surface); }
   .logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 20px; font-weight: 700; font-size: 16px; letter-spacing: -.02em; }
-  .logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--text); color: var(--surface); display: grid; place-items: center; }
+  .logo-mark { width: 28px; height: 28px; border-radius: var(--radius); background: var(--text); color: var(--surface); display: grid; place-items: center; }
   .logo small { display: block; font-weight: 500; font-size: 11.5px; color: var(--text-3); letter-spacing: 0; }
-  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--text-2);
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-s); color: var(--text-2);
     cursor: pointer; font-weight: 500; border: 0; background: none; text-align: left; width: 100%; }
   .nav-item:hover { background: var(--surface-2); color: var(--text); }
   .nav-item.active { background: var(--accent-soft); color: var(--accent-ink); }
@@ -85,14 +87,14 @@
   .section-title:first-child { margin-top: 0; }
 
   /* ---------- servicios ---------- */
-  .services { grid-template-columns: repeat(3, 1fr); }
+  .services { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
   .svc { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
   .svc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   .svc-name { font-weight: 600; font-size: 14.5px; }
   .svc-desc { color: var(--text-3); font-size: 12.5px; margin-top: 1px; }
   .svc-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--text-3); }
   .svc-actions { display: flex; gap: 8px; margin-top: auto; }
-  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 2px 8px 2px 6px; border-radius: 999px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 2px 8px 2px 6px; border-radius: var(--radius-s); }
   .pill svg { width: 12px; height: 12px; }
   .st-running { color: var(--good); background: var(--good-soft); }
   .st-external { color: var(--accent-ink); background: var(--accent-soft); }
@@ -105,7 +107,7 @@
   .switch input:disabled { cursor: not-allowed; }
   .switch .track { position: absolute; inset: 0; border-radius: 999px; background: var(--line-strong); transition: background .18s; }
   .switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%;
-    background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .18s cubic-bezier(.3,.7,.4,1); }
+    background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .18s var(--ease); }
   .switch input:checked + .track { background: var(--good); }
   .switch input:checked + .track::after { transform: translateX(17px); }
   .switch input:disabled + .track { opacity: .55; }
@@ -114,7 +116,7 @@
   @keyframes blink { to { opacity: .4; } }
 
   .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface);
-    padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 500; cursor: pointer; color: var(--text-2); }
+    padding: 6px 11px; border-radius: var(--radius-s); transition: background .15s, border-color .15s, color .15s; font-size: 12.5px; font-weight: 500; cursor: pointer; color: var(--text-2); }
   .btn:hover { border-color: var(--line-strong); color: var(--text); }
   .btn.primary { background: var(--text); color: var(--surface); border-color: var(--text); }
   .btn.primary:hover { opacity: .88; }
@@ -143,7 +145,7 @@
   .chart .track { fill: var(--surface-2); }
   .empty-chart { height: 150px; display: grid; place-items: center; color: var(--text-3); font-size: 13px; text-align: center; padding: 0 20px; }
   .tip { position: fixed; pointer-events: none; z-index: 50; background: var(--text); color: var(--surface); font-size: 12px;
-    padding: 6px 9px; border-radius: 7px; opacity: 0; transform: translate(-50%, calc(-100% - 10px)); transition: opacity .1s; white-space: nowrap; }
+    padding: 6px 9px; border-radius: var(--radius-s); opacity: 0; transform: translate(-50%, calc(-100% - 10px)); transition: opacity .1s; white-space: nowrap; }
   .tip b { font-weight: 650; }
   .table-toggle { font-size: 12px; color: var(--text-3); background: none; border: 0; cursor: pointer; padding: 0; }
   .table-toggle:hover { color: var(--text); }
@@ -166,9 +168,9 @@
   .checks .state { margin-left: auto; font-size: 12px; color: var(--text-3); text-align: right; }
   .checks .no .state { color: var(--bad); }
   .commits { list-style: none; margin: 0; padding: 0; }
-  .commits li { display: grid; grid-template-columns: 76px 1fr auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+  .commits li { display: grid; grid-template-columns: 108px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
   .commits li:last-child { border-bottom: 0; }
-  .op { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 5px; text-align: center; background: var(--surface-2); color: var(--text-2); }
+  .op { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: var(--radius-s); text-align: center; background: var(--surface-2); color: var(--text-2); }
   .commits .path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
   .commits .when { color: var(--text-3); font-size: 11.5px; white-space: nowrap; }
   .muted { color: var(--text-3); }
@@ -183,18 +185,18 @@
 
   /* ---------- conocimiento ---------- */
   .form-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .input { flex: 1; min-width: 220px; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px; outline: none; }
+  .input { flex: 1; min-width: 220px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 9px 12px; outline: none; }
   .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .check { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-2); cursor: pointer; user-select: none; }
-  .check input { accent-color: var(--accent); }
-  .result { margin-top: 12px; padding: 10px 12px; border-radius: 9px; font-size: 13px; display: none; align-items: flex-start; gap: 8px; }
+  .check { display: inline-flex; align-items: flex-start; gap: 8px; line-height: 1.45; font-size: 13px; color: var(--text-2); cursor: pointer; user-select: none; }
+  .check input { accent-color: var(--accent); flex: none; margin: 3px 0 0; }
+  .result { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-s); font-size: 13px; display: none; align-items: flex-start; gap: 8px; }
   .result.show { display: flex; }
   .result.ok { background: var(--good-soft); color: var(--good); }
   .result.err { background: var(--bad-soft); color: var(--bad); }
   .result.info { background: var(--surface-2); color: var(--text-2); }
   .result svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
   .hits { display: grid; gap: 10px; margin-top: 14px; }
-  .hit { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .hit { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
   .hit-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 12px; color: var(--text-3); }
   .score { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; color: var(--text-2); font-weight: 600; }
   .score-bar { width: 60px; height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
@@ -204,35 +206,31 @@
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* ---------- logs ---------- */
-  .tabs { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 10px; width: fit-content; margin-bottom: 12px; }
-  .tab { border: 0; background: none; padding: 6px 12px; border-radius: 7px; cursor: pointer; font-weight: 500; font-size: 13px; color: var(--text-2); display: inline-flex; align-items: center; gap: 7px; }
+  .tabs { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: var(--radius); width: fit-content; margin-bottom: 12px; }
+  .tab { border: 0; background: none; padding: 6px 12px; border-radius: var(--radius-s); cursor: pointer; font-weight: 500; font-size: 13px; color: var(--text-2); display: inline-flex; align-items: center; gap: 7px; }
   .tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
   .tab .dot { width: 7px; height: 7px; border-radius: 50%; }
   pre.logs { margin: 0; height: calc(100vh - 220px); min-height: 360px; overflow: auto; padding: 16px 18px; font-size: 12px; line-height: 1.6;
-    background: #111110; color: #d9d8d2; border-radius: var(--radius); border: 1px solid var(--line); white-space: pre-wrap; word-break: break-all; }
+    background: var(--code-bg); color: var(--code-text); border-radius: var(--radius); border: 1px solid var(--line); white-space: pre-wrap; word-break: break-all; }
   pre.logs .cmd { color: #ffffff; font-weight: 700; }
   pre.logs .end { color: #b4b4b0; font-style: italic; }
 
   .toast { position: fixed; bottom: 20px; right: 20px; z-index: 60; background: var(--text); color: var(--surface); padding: 10px 14px;
-    border-radius: 10px; font-size: 13px; max-width: 420px; box-shadow: 0 6px 24px rgba(0,0,0,.2); opacity: 0; transform: translateY(8px); transition: .2s; }
+    border-radius: var(--radius); font-size: 13px; max-width: 420px; box-shadow: 0 6px 24px rgba(0,0,0,.2); opacity: 0; transform: translateY(8px); transition: opacity .2s var(--ease), transform .2s var(--ease); }
   .toast.show { opacity: 1; transform: none; }
 
-  @media (max-width: 1100px) { .services { grid-template-columns: 1fr 1fr; } .charts, .two { grid-template-columns: 1fr; } }
+  @media (max-width: 1100px) { .charts, .two { grid-template-columns: 1fr; } }
   @media (max-width: 760px) {
     .app { grid-template-columns: 1fr; }
-    nav.side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; }
+    nav.side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
     .logo { padding: 0 8px 0 0; width: 100%; }
-    .nav-item { width: auto; }
-    /* en celular el pie queda arriba de la página: tema, idioma, servicios (i) y Ajustes */
-    .side-foot { width: 100%; margin: 6px 0 0; padding: 8px 0 0; }
     .side-tools { margin-top: 0; }
     main { padding: 20px 16px 40px; }
-    .services { grid-template-columns: 1fr; }
   }
 
   /* ---------- sidebar: ajustes (tema + idioma) ---------- */
   .side-tools { display: flex; gap: 6px; margin-top: 8px; }
-  .icon-btn { height: 30px; min-width: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
+  .icon-btn { height: 30px; min-width: 30px; padding: 0 8px; border-radius: var(--radius-s); border: 1px solid var(--line); background: var(--surface);
     color: var(--text-2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; }
   .icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
   .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -251,28 +249,27 @@
   .steps { display: grid; gap: 18px; }
   .step-t { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; margin-bottom: 8px; }
   .step-n { width: 20px; height: 20px; border-radius: 50%; background: var(--text); color: var(--surface); font-size: 11px; display: grid; place-items: center; flex: none; }
-  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
-  .seg button { border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    .seg button { border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; border-radius: 0; cursor: pointer;
     font-size: 12.5px; font-weight: 500; color: var(--text-2); }
   .seg button.on { background: var(--text); color: var(--surface); border-color: var(--text); }
-  .prompt-box { position: relative; background: var(--surface-2); border-radius: 9px; padding: 12px 14px; font-size: 12.5px;
+  .prompt-box { position: relative; background: var(--surface-2); border-radius: var(--radius-s); padding: 12px 14px; font-size: 12.5px;
     color: var(--text-2); white-space: pre-wrap; line-height: 1.55; max-height: 160px; overflow: auto; }
   .prompt-actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
   .file-btn { position: relative; overflow: hidden; }
   .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .preview { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; }
+  .preview { margin-top: 12px; border: 1px solid var(--line); border-radius: var(--radius); }
   .preview-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   .preview-b { max-height: 320px; overflow: auto; padding: 4px 12px 10px; }
   .mem-cat { padding: 8px 0; border-bottom: 1px solid var(--line); }
   .mem-cat:last-child { border-bottom: 0; }
   .mem-cat-h { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
-  .count { font-size: 11px; font-weight: 600; padding: 0 7px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
+  .count { font: 700 11px/1.5 "Courier Prime", monospace; padding: 1px 6px 0; border-radius: var(--radius-s); background: var(--surface-2); color: var(--text-2); }
   .src { font-size: 11px; color: var(--text-3); font-weight: 500; }
   .mem-items { list-style: none; margin: 0; padding: 0; }
   .mem-items li { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; font-size: 13px; color: var(--text-2); }
   .mem-items li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--text); margin-top: 8px; flex: none; }
   .mem-items li span { flex: 1; }
-  .x-btn { border: 0; background: none; color: var(--text-3); cursor: pointer; padding: 2px 4px; border-radius: 5px; line-height: 1; font-size: 15px; }
+  .x-btn { border: 0; background: none; color: var(--text-3); cursor: pointer; padding: 2px 4px; border-radius: var(--radius-s); line-height: 1; font-size: 15px; }
   .x-btn:hover { color: var(--bad); background: var(--bad-soft); }
   .mem-list { max-height: 560px; overflow: auto; }
   .reflect-list { display: grid; gap: 10px; margin-top: 12px; }
@@ -288,11 +285,11 @@
   .agent-name { font-weight: 600; font-size: 14.5px; }
   .agent-desc { color: var(--text-3); font-size: 12.5px; }
   .agent-path { font-size: 11.5px; color: var(--text-3); word-break: break-all; }
-  .agent-note { font-size: 12px; color: var(--text-2); background: var(--surface-2); border-radius: 8px; padding: 7px 10px; }
+  .agent-note { font-size: 12px; color: var(--text-2); background: var(--surface-2); border-radius: var(--radius-s); padding: 7px 10px; }
   .agent-actions { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
   .st-none { color: var(--idle); background: var(--idle-soft); }
   .code-block { position: relative; margin: 6px 0 14px; }
-  .code-block pre { margin: 0; background: #111110; color: #d9d8d2; border-radius: 9px; padding: 12px 14px; font-size: 12px; overflow-x: auto; white-space: pre; }
+  .code-block pre { margin: 0; background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-s); padding: 12px 88px 12px 14px; font-size: 12px; overflow-x: auto; white-space: pre; }
   .code-block .btn { position: absolute; top: 8px; right: 8px; padding: 3px 9px; font-size: 11.5px; }
   .code-label { font-size: 12px; font-weight: 600; color: var(--text-2); }
   .conn-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -318,7 +315,11 @@
   .form-grid .full { grid-column: 1 / -1; }
   [hidden] { display: none !important; }
   textarea.mono, input.mono { font-family: "Courier Prime", "Courier New", monospace; font-size: 13.5px; }
-  .form-hint { font-size: 12.5px; color: var(--text-3); margin: 6px 0 0; }
+  .form-hint { font-size: 13px; color: var(--text-3); margin: 6px 0 0; max-width: 75ch; text-wrap: pretty; }
+  .form-hint.lead { margin: 0 0 12px; }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .grid.col { align-content: start; }
+  .pane.two { align-items: start; }
   .notice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 3px; font-size: 13px; color: var(--text-2); background: var(--surface-2); }
   .notice svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
   .ac-list { display: grid; gap: 2px; max-height: 260px; overflow: auto; margin: 10px 0; }
@@ -371,10 +372,10 @@
 
   .btn { border-radius: 3px; border-color: var(--line-strong); color: var(--text); font-weight: 600; text-decoration: none; }
   .channel { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; }
-  .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 3px; overflow: hidden; }
+  .seg { display: inline-flex; max-width: 100%; border: 1px solid var(--line-strong); border-radius: 3px; overflow: hidden; }
   .seg button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 12px; background: transparent; color: var(--text); border: 0; cursor: pointer; }
   .seg button + button { border-left: 1px solid var(--line-strong); }
-  .seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+  .seg button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
   .btn:hover { border-color: var(--text); }
   .btn.primary { background: var(--text); color: var(--surface); border-color: var(--text); }
   .btn.primary:hover { opacity: 1; background: var(--text-2); border-color: var(--text-2); }
@@ -394,18 +395,19 @@
   .result.ok { background: var(--surface-2); color: var(--text); }
   .result.err { background: var(--bad-soft); color: var(--bad); }
   .graph-frame, pre.logs, .toast, .preview, .hit { border-radius: 4px; }
-  .prompt-box, .agent-note, .code-block pre, .seg button { border-radius: 3px; }
-  .seg button.on { background: var(--text); border-color: var(--text); color: var(--surface); }
+  .prompt-box, .agent-note, .code-block pre { border-radius: 3px; }
+  .seg button.on { background: var(--text); color: var(--surface); }
   .avatar { background: var(--text); color: var(--surface); }
   .icon-btn { border-radius: 3px; border-color: var(--line-strong); }
   .step-n { background: var(--text); color: var(--surface); }
   .score-bar i { background: var(--text); }
   .tip { border-radius: 3px; font-size: 12.5px; }
   .code-label { font: 700 11.5px/1.3 "Courier Prime", monospace; letter-spacing: .05em; text-transform: uppercase; }
+  .card-b label.code-label { display: block; margin: 12px 0 6px; }
+  .card-b > label.code-label:first-child, .autobk-grid label.code-label { margin-top: 0; }
   .agent-name, .svc-name { font-weight: 700; font-size: 15px; }
 
   /* ---------- sidebar plegable ---------- */
-  .app { transition: grid-template-columns .18s ease; }
   .logo { position: relative; }
   .collapse-btn { width: 30px; padding: 0; margin-left: auto; flex: none; }
   .logo-name { min-width: 0; line-height: 1; }
@@ -443,16 +445,16 @@
   .update-note { border: 1.5px solid var(--update); background: var(--update-soft); color: var(--text); border-radius: 3px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; }
   .update-note b { color: var(--update); }
   .fam-apps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-  .fam-apps li { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; align-items: center; border: 1.5px solid var(--line, #c9c9c2); border-radius: 6px; padding: 12px; }
+  .fam-apps li { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; align-items: center; border: 1px solid var(--line-strong); border-radius: var(--radius-s); padding: 12px; }
   .fam-apps img { width: 44px; height: 44px; border-radius: 11px; grid-row: 1 / span 2; display: block; }
   .fam-apps .fam-n { font-weight: 700; font-size: 14px; line-height: 1.2; }
-  .fam-apps .fam-s { font-size: 12.5px; color: var(--text-3, #6b6b67); line-height: 1.3; }
+  .fam-apps .fam-s { font-size: 12.5px; color: var(--text-3); line-height: 1.3; }
   .fam-apps .fam-b { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
   .fam-apps .fam-b .btn { padding: 4px 10px; font-size: 12.5px; }
   .fam-opts { display: grid; gap: 8px; margin-top: 14px; }
-  .fam-legacy { border: 1.5px solid var(--line, #c9c9c2); border-radius: 3px; padding: 10px 12px; margin-top: 12px; font-size: 13.5px; }
+  .fam-legacy { border: 1px solid var(--line-strong); border-radius: 3px; padding: 10px 12px; margin-top: 12px; font-size: 13.5px; }
   .fam-legacy p { margin: 0 0 8px; }
-  .update-diag { border: 1.5px solid var(--line, #c9c9c2); border-radius: 3px; padding: 10px 12px; margin-bottom: 12px; font-size: 13.5px; }
+  .update-diag { border: 1px solid var(--line-strong); border-radius: 3px; padding: 10px 12px; margin-bottom: 12px; font-size: 13.5px; }
   .update-diag p { margin: 0 0 8px; } .update-diag p:last-of-type { margin-bottom: 0; } .update-diag .btn { margin-top: 10px; }
   .update-note code { font: 700 13px/1 "Courier Prime", monospace; }
   #settings-btn.has-update { color: var(--update); border-color: var(--update); background: var(--update-soft); position: relative; }
@@ -551,13 +553,12 @@
   /* conectar agente: acceso remoto por URL */
   .remote-card .card-b { display: grid; gap: 12px; }
   .remote-top { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; }
-  .remote-top h2 { margin: 0 0 4px; font-size: 16px; }
   .remote-top p { margin: 0; font-size: 13.5px; color: var(--text-2); max-width: 70ch; }
   .remote-state { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--text-2); }
   .remote-url .code-block { margin-bottom: 4px; }
   .remote-url pre { overflow-wrap: anywhere; white-space: pre-wrap; }
   .remote-warn { font-size: 12.5px; color: var(--text-2); border-left: 3px solid var(--text); padding: 4px 0 4px 10px; }
-  .remote-ws { display: flex; gap: 12px; align-items: center; margin-top: 10px; font-size: 12.5px; color: var(--text-2); border: 1px dashed var(--line); border-radius: 8px; padding: 8px 10px; }
+  .remote-ws { display: flex; gap: 12px; align-items: center; margin-top: 10px; font-size: 12.5px; color: var(--text-2); border: 1px dashed var(--line-strong); border-radius: var(--radius-s); padding: 8px 10px; }
   .remote-ws .btn { flex: none; }
   .remote-changed { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--text); }
   .remote-changed span { flex: 1; min-width: 200px; }
@@ -572,7 +573,7 @@
   .remote-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
   .remote-col { display: grid; gap: 12px; align-content: start; min-width: 0; }
   .remote-provs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .remote-prov { text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 4px; padding: 10px 12px; cursor: pointer; display: grid; gap: 3px; font: inherit; }
+  .remote-prov { text-align: left; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); border-radius: 4px; padding: 10px 12px; cursor: pointer; display: grid; gap: 3px; font: inherit; }
   .remote-prov b { font-size: 13.5px; }
   .remote-prov span { font-size: 12px; color: var(--text-2); }
   .remote-prov.on { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
@@ -583,7 +584,7 @@
   .remote-found { font-size: 12px; margin: 0; overflow-wrap: anywhere; }
   .remote-found svg { width: 12px; height: 12px; vertical-align: -1px; }
   @media (max-width: 1000px) { .remote-grid { grid-template-columns: 1fr; } }
-  @media (max-width: 760px) { .remote-top { flex-direction: column; } .manual-form { grid-template-columns: 1fr; } .remote-provs { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .manual-form { grid-template-columns: 1fr; } .remote-provs { grid-template-columns: 1fr; } }
   /* pestañas dentro de una vista (data-panes): cada pestaña es un .pane hijo directo de la vista */
   .tabs[data-panes] { margin-bottom: 16px; flex-wrap: wrap; max-width: 100%; }
   .pane[hidden] { display: none !important; }
@@ -622,18 +623,18 @@
   .fc-banner { border-left: 3px solid var(--text); padding: 6px 0 6px 12px; font-size: 13px; color: var(--text-2); }
   .fc-banner.warn { border-color: var(--bad); color: var(--text); }
   .fc-claim h3 { margin: 0; font-size: 15px; line-height: 1.4; }
-  .fc-v { display: inline-flex; align-items: center; gap: 6px; font: 700 11.5px/1 "Courier Prime", monospace; text-transform: uppercase; letter-spacing: .05em; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--text); margin: 10px 0 6px; }
+  .fc-v { display: inline-flex; align-items: center; gap: 6px; font: 700 11.5px/1 "Courier Prime", monospace; text-transform: uppercase; letter-spacing: .05em; padding: 5px 10px; border-radius: var(--radius-s); border: 1.5px solid var(--text); margin: 10px 0 6px; }
   .fc-v.supported { background: var(--text); color: var(--surface); }
   .fc-v.false, .fc-v.likely_false { border-color: var(--bad); color: var(--bad); }
-  .fc-v.false { background: var(--bad); color: #fff; }
+  .fc-v.false { background: var(--bad); color: var(--surface); }
   .fc-v.inconclusive, .fc-v.unverifiable, .fc-v.skipped { border-style: dashed; color: var(--text-2); }
   .fc-meta { font-size: 12.5px; color: var(--text-3); margin: 4px 0; }
   .fc-claim p { margin: 6px 0; font-size: 13.5px; color: var(--text-2); }
   .fc-group-h { font: 700 11px/1.3 "Courier Prime", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); margin: 14px 0 6px; }
-  .fc-src { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px; }
+  .fc-src { border: 1px solid var(--line); border-radius: var(--radius-s); padding: 10px 12px; margin-bottom: 8px; font-size: 13px; }
   .fc-src a { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
   .fc-src .tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0; }
-  .fc-tag { font-size: 11px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 1px 7px; color: var(--text-2); }
+  .fc-tag { font: 400 12px/1.4 "Courier Prime", monospace; border: 1px solid var(--line-strong); border-radius: var(--radius-s); padding: 1px 7px; color: var(--text-2); }
   .fc-tag.bad { border-color: var(--bad); color: var(--bad); }
   .fc-src blockquote { margin: 6px 0; padding-left: 10px; border-left: 3px solid var(--line-strong); color: var(--text-2); }
   .fc-src .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
@@ -643,9 +644,9 @@
   /* cambios en el grafo pendientes de aprobación */
   #gp-panel { display: grid; gap: 12px; margin-bottom: 14px; }
   .gp-card { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 14px; align-items: start; }
-  .gp-card img { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .gp-card img { width: 100%; border: 1px solid var(--line); border-radius: var(--radius-s); background: #fff; }
   .gp-card ul { margin: 6px 0; padding-left: 18px; font-size: 13px; }
-  .gp-card .add { color: #1a7f37; } .gp-card .rm { color: var(--bad); }
+  .gp-card .add { color: var(--add); } .gp-card .rm { color: var(--bad); }
   @media (max-width: 760px) { .gp-card { grid-template-columns: 1fr; } .fc-two { grid-template-columns: 1fr; } }
   @media (max-width: 760px) {
     .color-grid { grid-template-columns: 1fr; }
@@ -653,12 +654,45 @@
   }
   .pr-steps { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 6px; font-size: 13.5px; }
   .pr-group { margin-top: 18px; }
-  .pr-group > p { margin: 0 0 10px; }
+  .pr-h { margin: 28px 0 4px; font: 800 21px/1.1 "Archivo", sans-serif; font-stretch: 88%; letter-spacing: -.02em; }
+  .pr-group > p { margin: 0 0 12px; }
   .pr-item { margin-bottom: 12px; }
   .pr-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 12px; margin-bottom: 8px; }
   .pr-meta code { font-family: "Courier Prime", monospace; }
   .pr-item .prompt-box { white-space: pre-wrap; user-select: text; }
   .pr-act { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+
+  /* ---------- celular: la navegación es una tira que se desliza, no cinco renglones ---------- */
+  .nav-items { display: contents; }
+  @media (max-width: 760px) {
+    .app { grid-template-rows: auto 1fr; }
+    nav.side { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 10px 16px 0; }
+    .logo { width: auto; }
+    .side-foot { grid-column: 2; grid-row: 1; width: auto; margin: 0; padding: 0; border: 0; }
+    .side-tools .info-wrap { margin-left: 0 !important; }
+    .nav-items { grid-column: 1 / -1; display: flex; gap: 4px; margin: 0 -16px; padding: 0 16px 10px; overflow-x: auto; scrollbar-width: none; }
+    .nav-items::-webkit-scrollbar { display: none; }
+    .nav-item { flex: none; width: auto; white-space: nowrap; }
+    .tabs, .tabs[data-panes] { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: none; white-space: nowrap; }
+    .card-h { flex-wrap: wrap; row-gap: 3px; }
+    .commits li { grid-template-columns: 108px minmax(0, 1fr); }
+    .commits .when { grid-column: 2; }
+    .chat-frame { height: calc(100dvh - 117px); }
+  }
+  @media (pointer: coarse) {
+    .btn, .icon-btn, .seg button, .tab, .nav-item { min-height: 40px; }
+    .icon-btn { min-width: 40px; }
+    .x-btn { min-width: 36px; min-height: 36px; }
+  }
+  /* movimiento reducido: quedan los cambios de color y opacidad, se va el desplazamiento */
+  @media (prefers-reduced-motion: reduce) {
+    .toast { transform: none; transition: opacity .2s; }
+    .switch .track::after { transition: none; }
+    .switch.busy .track::after { animation: none; opacity: .5; }
+    .spin { animation-duration: 1.6s; }
+  }
 </style>
 </head>
 <body>
@@ -669,6 +703,7 @@
       <div class="logo-name">brain</div>
       <button class="icon-btn collapse-btn" id="collapse-btn" type="button"></button>
     </div>
+    <div class="nav-items" id="nav-items">
     <button class="nav-item" data-view="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span data-i18n="nav.panel"></span></button>
     <button class="nav-item" data-view="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span data-i18n="nav.chat"></span></button>
     <button class="nav-item" data-view="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span data-i18n="nav.profile"></span></button>
@@ -680,6 +715,7 @@
     <button class="nav-item" data-view="prompts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v12H9l-4 4V4z"/><path d="M9 9h6M9 12h4"/></svg><span data-i18n="nav.prompts"></span></button>
     <button class="nav-item" data-view="logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg><span data-i18n="nav.logs"></span></button>
     <button class="nav-item nav-action" data-view="obsidian" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 5 7l-1.5 8L9 21.5h6l5.5-6.5L19 7z"/><path d="M12 2.5 9.5 12 9 21.5M12 2.5l2.5 9.5 .5 10M5 7l4.5 5M19 7l-4.5 5"/></svg><span data-i18n="nav.obsidian"></span></button>
+    </div>
     <div class="side-foot">
       <div class="side-tools">
         <button class="icon-btn" id="theme-btn"></button>
@@ -741,7 +777,7 @@
         <button class="tab" type="button" data-pane="memory"><span data-i18n="profile.tabMemory"></span><span class="count" id="mem-count">0</span></button>
         <button class="tab" type="button" data-pane="import" data-i18n="profile.tabImport"></button>
       </div>
-      <div class="pane grid two" data-pane="about" style="align-items:start">
+      <div class="pane grid two" data-pane="about">
           <div class="card"><div class="card-h"><h2 data-i18n="profile.about"></h2><span class="sub">profile.md</span></div>
             <div class="card-b">
               <div class="profile-head"><div class="avatar" id="avatar">?</div><div><div class="n" id="p-name-view"></div><div class="h" id="p-head-view"></div></div></div>
@@ -765,7 +801,7 @@
                 <p class="form-hint" style="margin:6px 0 0" data-i18n="profile.autoHint"></p>
               </div></div></div>
       </div>
-      <div class="pane grid two" data-pane="memory" style="align-items:start">
+      <div class="pane grid two" data-pane="memory">
           <div class="card"><div class="card-h"><h2 data-i18n="mem.yours"></h2><span class="sub" id="mem-sub"></span></div>
             <div class="card-b">
               <input class="input full" id="mem-filter" style="margin-bottom:8px">
@@ -773,7 +809,7 @@
             </div></div>
           <div class="card"><div class="card-h"><h2 data-i18n="reflect.title"></h2><span class="sub" data-i18n="reflect.sub"></span></div>
             <div class="card-b">
-              <p class="form-hint" data-i18n="reflect.hint" style="margin-top:0"></p>
+              <p class="form-hint lead" data-i18n="reflect.hint"></p>
               <button class="btn" type="button" id="reflect-btn" data-i18n="reflect.run"></button>
               <div class="result" id="reflect-result"></div>
               <div id="reflect-list" class="reflect-list"></div>
@@ -820,13 +856,13 @@
       </div>
       <div class="pane" data-pane="manual">
         <div class="card"><div class="card-h"><h2 data-i18n="agents.manualTitle"></h2><span class="sub" data-i18n="agents.manualSub"></span></div>
-          <div class="card-b"><p class="muted" style="margin:0 0 10px;font-size:13px" data-i18n="agents.manualText"></p><div id="agents-manual"></div></div></div>
+          <div class="card-b"><p class="form-hint lead" data-i18n="agents.manualText"></p><div id="agents-manual"></div></div></div>
       </div>
-      <div class="pane grid two" data-pane="mine" style="align-items:start">
-        <div class="card"><div class="card-b" id="agents-list"></div></div>
+      <div class="pane grid two" data-pane="mine">
+        <div class="card"><div class="card-h"><h2 data-i18n="agents.tabMine"></h2></div><div class="card-b" id="agents-list"></div></div>
         <div class="card"><div class="card-h"><h2 data-i18n="agents.addManualTitle"></h2><span class="sub" data-i18n="agents.addManualSub"></span></div>
           <div class="card-b">
-            <p class="muted" style="margin:0 0 10px;font-size:13px" data-i18n="agents.addManualText"></p>
+            <p class="form-hint lead" data-i18n="agents.addManualText"></p>
             <form id="client-add-form" class="form-row" autocomplete="off">
               <input class="input" id="client-add-name" required maxlength="80">
               <button class="btn primary" type="submit" data-i18n="agents.addManualBtn"></button>
@@ -846,7 +882,7 @@
         <div class="card"><div class="card-h"><h2 data-i18n="conn.yours"></h2><span class="sub" id="conn-count"></span></div>
             <div class="card-b"><div class="conns-list" id="conns"></div></div></div>
       </div>
-      <div class="pane grid two" data-pane="add" style="align-items:start">
+      <div class="pane grid two" data-pane="add">
         <div class="card" id="conn-form-card"><div class="card-h"><h2 id="conn-form-title"></h2><span class="sub" data-i18n="conn.formSub"></span></div>
             <div class="card-b">
               <div class="seg" id="conn-kind" style="margin-bottom:14px">
@@ -954,7 +990,7 @@
         <div class="fc-side">
           <div class="card"><div class="card-h"><h2 data-i18n="fc.prefs"></h2><span class="sub" id="fc-prefs-when"></span></div>
             <div class="card-b fc-prefs">
-              <p class="form-hint" style="margin-top:0" data-i18n="fc.prefsHint"></p>
+              <p class="form-hint lead" data-i18n="fc.prefsHint"></p>
               <label class="fc-label" for="fc-level" data-i18n="fc.level"></label>
               <select class="input full" id="fc-level"><option value="quick"></option><option value="standard"></option><option value="thorough"></option><option value="custom"></option></select>
               <p class="fc-help" id="fc-level-help"></p>
@@ -1017,7 +1053,7 @@
     <section class="view" id="view-prompts">
       <header class="page"><div><h1 data-i18n="prompts.title"></h1><p data-i18n="prompts.sub"></p></div></header>
       <div class="card"><div class="card-h"><h2 data-i18n="prompts.howT"></h2></div>
-        <div class="card-b"><ol class="pr-steps" id="pr-steps"></ol><p class="muted" id="pr-note"></p></div></div>
+        <div class="card-b"><ol class="pr-steps" id="pr-steps"></ol><p class="form-hint" id="pr-note"></p></div></div>
       <div id="pr-groups"></div>
     </section>
 
@@ -1038,12 +1074,12 @@
         <button class="tab" type="button" data-pane="look" data-i18n="settings.tabLook"></button>
       </div>
       <div class="pane grid two" data-pane="general">
-        <div class="grid" style="align-content:start">
+        <div class="grid col">
 <div class="card"><div class="card-h"><h2 data-i18n="settings.version"></h2><span class="sub mono" id="ver-current"></span></div>
             <div class="card-b">
               <div class="update-note" id="update-note" hidden></div>
               <div class="update-diag" id="update-diag" hidden></div>
-              <p class="form-hint" style="margin-top:0" data-i18n="settings.versionHint"></p>
+              <p class="form-hint lead" data-i18n="settings.versionHint"></p>
               <div class="update-row">
                 <button class="btn" type="button" id="update-btn" data-i18n="settings.check"></button>
                 <button class="btn update-go" type="button" id="update-apply" data-i18n="settings.updateNow" hidden></button>
@@ -1052,18 +1088,18 @@
             </div></div>
 <div class="card" id="handoff-card" hidden><div class="card-h"><h2 data-i18n="settings.hoTitle"></h2><span class="sub" data-i18n="settings.hoSub"></span></div>
             <div class="card-b">
-              <p class="form-hint" style="margin-top:0" id="ho-hint"></p>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+              <p class="form-hint lead" id="ho-hint"></p>
+              <div class="actions">
                 <button class="btn" type="button" id="ho-go" data-i18n="settings.hoGo"></button>
                 <a class="btn" id="ho-get" target="_blank" rel="noopener" data-i18n="settings.hoGet" hidden></a>
               </div>
               <div class="result" id="ho-result"></div>
             </div></div>
         </div>
-        <div class="grid" style="align-content:start">
+        <div class="grid col">
 <div class="card" id="notify-card"><div class="card-h"><h2 data-i18n="settings.notify"></h2><span class="sub" data-i18n="settings.notifySub"></span></div>
             <div class="card-b">
-              <p class="form-hint" style="margin-top:0" id="notify-hint" data-i18n="settings.notifyHint"></p>
+              <p class="form-hint lead" id="notify-hint" data-i18n="settings.notifyHint"></p>
               <label class="check"><input type="checkbox" id="notify-on"> <span data-i18n="settings.notifyOn"></span></label>
               <div class="notify-kinds" id="notify-kinds">
                 <label class="check"><input type="checkbox" data-notify="create"> <span data-i18n="settings.notifyCreate"></span></label>
@@ -1081,7 +1117,7 @@
                 </div>
                 <label class="check"><input type="checkbox" data-app="close_to_tray"> <span data-i18n="settings.appTray"></span></label>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+              <div class="actions">
                 <button class="btn" type="button" id="notify-test" data-i18n="settings.notifyTest"></button>
               </div>
               <div class="result" id="notify-result"></div>
@@ -1089,16 +1125,16 @@
         </div>
       </div>
       <div class="pane grid two" data-pane="chat">
-        <div class="grid" style="align-content:start">
+        <div class="grid col">
 <div class="card"><div class="card-h"><h2 data-i18n="settings.chat"></h2><span class="sub" data-i18n="settings.chatSub"></span></div>
             <div class="card-b">
               <label class="code-label" for="default-model" data-i18n="settings.defaultModel"></label>
-              <select class="input full" id="default-model" style="margin-top:6px"></select>
+              <select class="input full" id="default-model"></select>
               <p class="form-hint" id="default-model-hint"></p>
             </div></div>
 <div class="card" id="ctx-card"><div class="card-h"><h2 data-i18n="settings.ctx"></h2><span class="sub" data-i18n="settings.ctxSub"></span></div>
             <div class="card-b">
-              <p class="form-hint" style="margin-top:0" data-i18n="settings.ctxHint"></p>
+              <p class="form-hint lead" data-i18n="settings.ctxHint"></p>
               <div class="ctx-modes" role="radiogroup">
                 <label class="check"><input type="radio" name="ctx-mode" value="cap"> <span data-i18n="settings.ctxCap"></span></label>
                 <span class="ctx-cap-row"><input class="input mono" id="ctx-cap" type="number" step="1024"> <span class="muted mono" id="ctx-cap-k"></span></span>
@@ -1106,19 +1142,19 @@
               </div>
               <div class="ctx-wrap"><table class="ctx-table" id="ctx-table"></table></div>
               <p class="form-hint" id="ctx-note"></p>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <div class="actions">
                 <button class="btn primary" type="button" id="ctx-save" data-i18n="settings.ctxSave"></button>
                 <button class="btn" type="button" id="ctx-reset" data-i18n="settings.ctxReset"></button>
               </div>
               <div class="result" id="ctx-result"></div>
             </div></div>
         </div>
-        <div class="grid" style="align-content:start">
+        <div class="grid col">
 <div class="card"><div class="card-h"><h2 data-i18n="settings.system"></h2><span class="sub" data-i18n="settings.systemSub"></span></div>
             <div class="card-b">
-              <p class="form-hint" style="margin-top:0" data-i18n="settings.systemHint"></p>
+              <p class="form-hint lead" data-i18n="settings.systemHint"></p>
               <textarea class="input full" id="system-prompt" rows="6" maxlength="4000"></textarea>
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px">
+              <div class="actions">
                 <button class="btn primary" type="button" id="system-save" data-i18n="settings.systemSave"></button>
                 <button class="btn" type="button" id="system-clear" data-i18n="settings.systemClear"></button>
                 <span class="muted mono" id="system-count" style="margin-left:auto;font-size:12px"></span>
@@ -1132,26 +1168,26 @@
             </div></div>
 <div class="card" id="lmstudio-card"><div class="card-h"><h2 data-i18n="settings.lmTitle"></h2><span class="sub" data-i18n="settings.lmSub"></span></div>
             <div class="card-b">
-              <p class="form-hint" style="margin-top:0" data-i18n="settings.lmHint"></p>
+              <p class="form-hint lead" data-i18n="settings.lmHint"></p>
               <label class="check"><input type="checkbox" id="lm-enabled"> <span data-i18n="settings.lmOn"></span></label>
               <label class="code-label" for="lm-url" data-i18n="settings.lmUrl"></label>
-              <input class="input full mono" id="lm-url" type="url" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:1234" style="margin-top:6px">
+              <input class="input full mono" id="lm-url" type="url" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:1234">
               <p class="form-hint" id="lm-status"></p>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <div class="actions">
                 <button class="btn primary" type="button" id="lm-save" data-i18n="settings.lmSave"></button>
               </div>
               <div class="result" id="lm-result"></div>
             </div></div>
 <div class="card" id="llamacpp-card"><div class="card-h"><h2 data-i18n="settings.lcTitle"></h2><span class="sub" data-i18n="settings.lcSub"></span></div>
             <div class="card-b">
-              <p class="form-hint" style="margin-top:0" data-i18n="settings.lcHint"></p>
+              <p class="form-hint lead" data-i18n="settings.lcHint"></p>
               <label class="check"><input type="checkbox" id="lc-enabled"> <span data-i18n="settings.lcOn"></span></label>
-              <label class="code-label" for="lc-url" data-i18n="settings.lcUrl" style="margin-top:10px;display:block"></label>
-              <input class="input full mono" id="lc-url" type="url" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:9931" style="margin-top:6px">
-              <label class="code-label" for="lc-key" data-i18n="settings.lcKey" style="margin-top:10px;display:block"></label>
-              <input class="input full mono" id="lc-key" type="password" autocomplete="off" spellcheck="false" style="margin-top:6px">
+              <label class="code-label" for="lc-url" data-i18n="settings.lcUrl"></label>
+              <input class="input full mono" id="lc-url" type="url" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:9931">
+              <label class="code-label" for="lc-key" data-i18n="settings.lcKey"></label>
+              <input class="input full mono" id="lc-key" type="password" autocomplete="off" spellcheck="false">
               <p class="form-hint" id="lc-status"></p>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <div class="actions">
                 <button class="btn primary" type="button" id="lc-save" data-i18n="settings.lmSave"></button>
                 <button class="btn" type="button" id="lc-clear-key" data-i18n="settings.lcClearKey"></button>
               </div>
@@ -1160,12 +1196,12 @@
         </div>
       </div>
       <div class="pane grid two" data-pane="data">
-        <div class="grid" style="align-content:start">
+        <div class="grid col">
 <div class="card" id="backup-card"><div class="card-h"><h2 data-i18n="settings.backup"></h2><span class="sub" data-i18n="settings.backupSub"></span></div>
             <div class="card-b">
-              <p class="form-hint" style="margin-top:0" data-i18n="settings.backupHint"></p>
+              <p class="form-hint lead" data-i18n="settings.backupHint"></p>
               <label class="check"><input type="checkbox" id="backup-secrets"> <span data-i18n="settings.backupSecrets"></span></label>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+              <div class="actions">
                 <button class="btn primary" type="button" id="backup-create" data-i18n="settings.backupCreate"></button>
                 <button class="btn" type="button" id="backup-upload-btn" data-i18n="settings.backupUpload"></button>
                 <input type="file" id="backup-file" accept=".zip,application/zip" hidden>
@@ -1176,7 +1212,7 @@
               <div class="autobk" id="autobk-panel" hidden>
                 <div class="autobk-h"><b data-i18n="settings.autoTitle"></b>
                   <label class="switch"><input type="checkbox" role="switch" id="ab-enabled"><span class="track"></span></label></div>
-                <p class="form-hint" style="margin-top:0" data-i18n="settings.autoHint"></p>
+                <p class="form-hint lead" data-i18n="settings.autoHint"></p>
                 <div class="autobk-grid">
                   <label class="code-label" for="ab-folder" data-i18n="settings.autoFolder"></label>
                   <div class="autobk-row"><input class="input mono" id="ab-folder" autocomplete="off" spellcheck="false">
@@ -1210,12 +1246,12 @@
               <ul class="backup-list" id="backup-list"></ul>
             </div></div>
         </div>
-        <div class="grid" style="align-content:start">
+        <div class="grid col">
 <div class="card" id="format-card"><div class="card-h"><h2 data-i18n="settings.format"></h2><span class="sub" data-i18n="settings.formatSub"></span></div>
             <div class="card-b">
-              <p class="form-hint" style="margin-top:0" data-i18n="settings.formatHint"></p>
+              <p class="form-hint lead" data-i18n="settings.formatHint"></p>
               <p class="muted" style="font-size:13px;margin:0" id="format-missing"></p>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+              <div class="actions">
                 <button class="btn" type="button" id="format-run" data-i18n="settings.formatRun"></button>
               </div>
               <div class="result" id="format-result"></div>
@@ -1225,7 +1261,7 @@
       <div class="pane pane-narrow" data-pane="family" style="max-width:1000px">
         <div class="card" id="family-card"><div class="card-h"><h2 data-i18n="settings.famTitle"></h2><span class="sub" data-i18n="settings.famSub"></span></div>
             <div class="card-b">
-              <p class="form-hint" style="margin-top:0" data-i18n="settings.famHint"></p>
+              <p class="form-hint lead" data-i18n="settings.famHint"></p>
               <ul class="fam-apps" id="fam-list"></ul>
               <div class="fam-opts">
                 <label class="check"><input type="checkbox" id="fam-agents"> <span data-i18n="settings.famAgents"></span></label>
@@ -1234,26 +1270,26 @@
                 <input class="input full mono" id="fam-lumina" type="url" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:47770">
               </div>
               <div class="fam-legacy" id="fam-legacy" hidden></div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <div class="actions">
                 <button class="btn primary" type="button" id="fam-save" data-i18n="settings.lmSave"></button>
               </div>
               <div class="result" id="fam-result"></div>
             </div></div>
       </div>
       <div class="pane grid two" data-pane="look">
-        <div class="grid" style="align-content:start">
+        <div class="grid col">
 <div class="card"><div class="card-h"><h2 data-i18n="settings.sidebar"></h2><span class="sub" data-i18n="settings.sidebarSub"></span></div>
             <div class="card-b">
               <ul class="nav-order" id="nav-order"></ul>
               <button class="btn" type="button" id="nav-reset" data-i18n="settings.navReset" style="margin-top:12px"></button>
             </div></div>
         </div>
-        <div class="grid" style="align-content:start">
+        <div class="grid col">
 <div class="card"><div class="card-h"><h2 data-i18n="settings.graphColors"></h2></div>
           <div class="card-b">
-            <p class="form-hint" style="margin:0 0 12px" data-i18n="settings.graphHint"></p>
+            <p class="form-hint lead" data-i18n="settings.graphHint"></p>
             <div class="color-grid" id="color-grid"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+            <div class="actions">
               <button class="btn primary" type="button" id="colors-vivid" data-i18n="settings.vivid"></button>
               <button class="btn" type="button" id="colors-reset" data-i18n="settings.reset"></button>
             </div>
@@ -1368,7 +1404,7 @@ const I18N = {
       fName: "Server name", fCommand: "Executable command", fArgs: "Arguments (uno por línea)", fEnv: "Environment", fEnvEmpty: "(vacío: no hace falta nada)",
       installPath: p => `Estos valores son los de esta instalación de brain (${p}) y se adaptan solos a la carpeta y al usuario de cada Mac.`,
       jsonLabel: "JSON (Claude, Cursor, Windsurf, Gemini, OpenMausBot y la mayoría)", tomlLabel: "TOML (Codex / ChatGPT)", cmdLabel: "Comando", copy: "Copiar", copied: "Copiado ✓",
-      mineEmpty: "Todavía no conectaste brain a ningún agente. Hacelo desde la pestaña Conectar, o agregalo en tu app con el formulario «Add MCP server»: aparece acá apenas la app lo use.",
+      mineEmpty: "Todavía no conectaste brain a ningún agente. Hacelo desde la pestaña Apps y agentes, o agregalo en tu app con el formulario «Add MCP server»: aparece acá apenas la app lo use.",
       detected: "Detectado", manualPill: "Anotado a mano", detectedLong: n => `Detectado al usar brain (${n})`, manualLong: "Lo anotaste a mano",
       lastUse: t => `último uso ${t}`, neverUsed: "todavía no lo usó", removeFromList: "Quitar de la lista",
       removeConfirm: "¿Quitarlo de la lista? No toca la app: para desconectarlo de verdad, borrá brain en su configuración. Si la app vuelve a usar brain, reaparece.",
@@ -1407,7 +1443,7 @@ const I18N = {
         agents: "Al menos un agente conectado" },
       hints: { ollama: "Prendé el switch de Ollama o abrí la app", chroma: "Prendé el switch de Chroma", agents: "Conectalo desde Conectar agente" } },
     recent: { title: "Últimos cambios", sub: "historial del vault", none: "Sin cambios todavía" },
-    profile: { tabAbout: "Sobre vos", tabMemory: "Tu memoria", tabImport: "Importar memoria", title: "Perfil", sub: "Contexto sobre vos y la memoria que Claude usa para conocerte", about: "Sobre vos",
+    profile: { tabAbout: "Sobre vos", tabMemory: "Tu memoria", tabImport: "Importar memoria", title: "Perfil", sub: "Contexto sobre vos y la memoria que tus agentes usan para conocerte", about: "Sobre vos",
       autoTitle: "Lo que brain sabe de vos", autoOn: "Actualizar solo con lo que va aprendiendo", autoRefresh: "Actualizar ahora",
       autoHint: "Un resumen de tu memoria que se reescribe solo cada vez que un agente, el chat o vos suman, cambian o borran un recuerdo. Va al final de profile.md, así lo leen todos tus agentes; tu texto de arriba nunca se toca.",
       autoNone: "Todavía no hay memorias para resumir.", autoOff: "Apagado.", autoWhen: w => `actualizado ${w}`, autoBusy: "Actualizando…", autoStale: "actualizándose…",
@@ -1772,7 +1808,7 @@ const I18N = {
       fName: "Server name", fCommand: "Executable command", fArgs: "Arguments (one per line)", fEnv: "Environment", fEnvEmpty: "(empty: nothing needed)",
       installPath: p => `These values belong to this brain install (${p}) and adapt automatically to each Mac's folder and user.`,
       jsonLabel: "JSON (Claude, Cursor, Windsurf, Gemini, OpenMausBot and most others)", tomlLabel: "TOML (Codex / ChatGPT)", cmdLabel: "Command", copy: "Copy", copied: "Copied ✓",
-      mineEmpty: "You haven't connected brain to any agent yet. Do it from the Connect tab, or add it in your app with the “Add MCP server” form: it shows up here as soon as the app uses it.",
+      mineEmpty: "You haven't connected brain to any agent yet. Do it from the Apps and agents tab, or add it in your app with the “Add MCP server” form: it shows up here as soon as the app uses it.",
       detected: "Detected", manualPill: "Added by hand", detectedLong: n => `Detected when it used brain (${n})`, manualLong: "You added it by hand",
       lastUse: t => `last used ${t}`, neverUsed: "not used yet", removeFromList: "Remove from list",
       removeConfirm: "Remove it from the list? The app isn't touched: to really disconnect it, delete brain from its settings. If the app uses brain again, it comes back.",
@@ -1811,7 +1847,7 @@ const I18N = {
         agents: "At least one agent connected" },
       hints: { ollama: "Turn on the Ollama switch or open the app", chroma: "Turn on the Chroma switch", agents: "Connect one from Connect agent" } },
     recent: { title: "Recent changes", sub: "vault history", none: "No changes yet" },
-    profile: { tabAbout: "About you", tabMemory: "Your memory", tabImport: "Import memory", title: "Profile", sub: "Context about you and the memory Claude uses to know you", about: "About you",
+    profile: { tabAbout: "About you", tabMemory: "Your memory", tabImport: "Import memory", title: "Profile", sub: "Context about you and the memory your agents use to know you", about: "About you",
       autoTitle: "What brain knows about you", autoOn: "Keep it updated with what it learns", autoRefresh: "Update now",
       autoHint: "A summary of your memory that rewrites itself every time an agent, the chat or you add, change or delete a memory. It goes at the end of profile.md, so every agent reads it; your text above is never touched.",
       autoNone: "There are no memories to summarize yet.", autoOff: "Off.", autoWhen: w => `updated ${w}`, autoBusy: "Updating…", autoStale: "updating…",
@@ -2657,11 +2693,11 @@ function saveNav(p) {
   applyNav(); renderNavOrder();
 }
 function applyNav() {
-  const p = navPrefs(), foot = $("nav.side .side-foot");
+  const p = navPrefs(), box = $("#nav-items");
   p.order.forEach(v => {
     const b = $(`.nav-item[data-view="${v}"]`);
     if (!b) return;
-    b.parentNode.insertBefore(b, foot);
+    box.appendChild(b);
     b.hidden = p.hidden.includes(v);
   });
 }
@@ -2850,7 +2886,8 @@ async function api(path, body) {
   const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-Brain": "1" }, body: JSON.stringify(body) };
   const r = await fetch(path, opt);
   const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
-  if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
+  // /api/remote manda ok:true con `error` = la última falla del túnel: es un dato para mostrar, no un pedido fallido
+  if (!r.ok || (j.error && j.ok !== true)) throw new Error(j.error || `HTTP ${r.status}`);
   return j;
 }
 function toast(msg) {
@@ -2885,6 +2922,15 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
 // ================= routing =================
 const VIEWS = ["panel", "chat", "perfil", "agentes", "conexiones", "grafo", "conocimiento", "factcheck", "prompts", "logs", "ajustes"];
 let view = "panel";
+// en celular el menú y las pestañas son tiras que se deslizan: el elegido tiene que quedar a la vista.
+// Se mueve solo la tira (scrollIntoView movería también la página).
+function intoStrip(el) {
+  const box = el && el.parentElement;
+  if (!box || box.scrollWidth <= box.clientWidth) return;
+  const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (r.left < b.left + 16) box.scrollLeft += r.left - b.left - 16;
+  else if (r.right > b.right - 16) box.scrollLeft += r.right - b.right + 16;
+}
 function go(v) {
   const [base, pane] = String(v || "").split("/");  // "#ajustes/data" abre Ajustes en la pestaña Datos
   v = base;
@@ -2894,6 +2940,8 @@ function go(v) {
   document.body.classList.toggle("on-chat", v === "chat");
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === `view-${v}`));
   document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+  intoStrip($(`.nav-item[data-view="${v}"]`));
+  intoStrip($(`#view-${v} .tabs[data-panes] .tab.active`));
   $("#settings-btn").classList.toggle("active", v === "ajustes");
   if (v === "ajustes") renderSettings();
   if (v === "grafo" && !$("#graph-iframe").getAttribute("src")) $("#graph-iframe").src = graphSrc();
@@ -2922,6 +2970,7 @@ function showPane(v, p, save = true) {
   if (!tabs.some(b => b.dataset.pane === p)) p = tabs[0].dataset.pane;
   tabs.forEach(b => { const on = b.dataset.pane === p; b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false"); b.setAttribute("role", "tab"); });
   document.querySelectorAll(`#view-${v} > .pane`).forEach(el => el.hidden = el.dataset.pane !== p);
+  intoStrip(tabs.find(b => b.dataset.pane === p));
   if (save) { try { localStorage.setItem(`brain-pane-${v}`, p); } catch (e) {} }
   if (v === "ajustes" && p === "look") renderColorGrid();
 }
@@ -2950,11 +2999,11 @@ function renderPrompts() {
   const P = T.prompts, other = lang === "es" ? "en" : "es";
   $("#pr-steps").innerHTML = P.steps.map(x => `<li>${esc(x)}</li>`).join("");
   $("#pr-note").textContent = P.note;
-  $("#pr-groups").innerHTML = promptsData.groups.map(g => `<div class="pr-group"><h2>${esc(g.title[lang])}</h2><p class="muted">${esc(g.intro[lang])}</p>` +
+  $("#pr-groups").innerHTML = promptsData.groups.map(g => `<div class="pr-group"><h2 class="pr-h">${esc(g.title[lang])}</h2><p class="form-hint">${esc(g.intro[lang])}</p>` +
     g.items.map(it => `<div class="card pr-item"><div class="card-h"><h2>${esc(it.title[lang])}</h2></div><div class="card-b">
       <div class="pr-meta"><span>${esc(P.tools)}: <code>${esc(it.tools)}</code></span>
       <span class="muted">${it.tested.length ? esc(P.tested) + ": " + esc(it.tested.join(", ")) : esc(P.untested)}</span></div>
-      ${it.expect ? `<p class="muted" style="margin:0 0 8px">${esc(P.expect)}: ${esc(it.expect[lang])}</p>` : ""}
+      ${it.expect ? `<p class="form-hint lead">${esc(P.expect)}: ${esc(it.expect[lang])}</p>` : ""}
       <div class="prompt-box">${esc(it.text[lang])}</div>
       <div class="pr-act"><button class="btn primary" type="button" data-pr="${esc(it.id)}" data-l="${lang}">${esc(P.copy)}</button>
       <button class="btn" type="button" data-pr="${esc(it.id)}" data-l="${other}">${esc(P.copyOther)}</button></div></div></div>`).join("") + "</div>").join("");
@@ -3359,7 +3408,7 @@ function renderAgents() {
   $("#agents-other").innerHTML = list.filter(a => a.group === "other").map(agentCard).join("");
   const m = agentsData.manual;
   $("#agents-manual").innerHTML = `<p class="install-path">${esc(T.agents.installPath(m.install_path))}</p><div class="code-label" style="margin-bottom:6px">${esc(T.agents.formLabel)}</div>
-    <p class="muted" style="margin:0 0 10px;font-size:12.5px">${esc(T.agents.formHint)}</p>
+    <p class="form-hint lead">${esc(T.agents.formHint)}</p>
     <div class="grid manual-form">
       <div>${codeBlock(T.agents.fName, m.form.name, "snip-f-name")}</div><div>${codeBlock(T.agents.fCommand, m.form.command, "snip-f-cmd")}</div>
       <div>${codeBlock(T.agents.fArgs, m.form.args, "snip-f-args")}</div><div>${codeBlock(T.agents.fEnv, T.agents.fEnvEmpty, "snip-f-env")}</div>
@@ -3491,9 +3540,10 @@ function renderRemote() {
   const takenBox = taken ? `<div class="remote-warn"><span>${esc(P.taken(appName(taken)))} ${esc(taken === "other" ? P.takenOther : taken === "workstudio" ? P.takenWs : P.takenApp(appName(taken)))}</span>
       ${taken !== "other" ? `<div class="remote-row" style="margin-top:8px"><button class="btn primary" type="button" id="remote-takeover">${esc(P.takeover(appName(taken)))}</button>
         ${taken === "workstudio" ? `<button class="btn" type="button" id="remote-keep-ws">${esc(P.keepWs)}</button>` : r.workstudio ? `<button class="btn" type="button" data-ws-open>${esc(P.wsOpen)}</button>` : ""}</div>` : ""}</div>` : "";
-  box.innerHTML = `<div class="card-b">
+  box.innerHTML = `<div class="card-h"><h2>${esc(P.title)}</h2><span class="sub">${esc(P.prov[r.mode].name)}</span></div>
+  <div class="card-b">
     <div class="remote-top">
-      <div><h2>${esc(P.title)} <span class="sub">· ${esc(P.prov[r.mode].name)}</span></h2><p>${esc(P.text)}</p>
+      <div><p>${esc(P.text)}</p>
         ${r.workstudio ? `<div class="remote-ws"><span>${esc(P.wsTip)}</span> <button class="btn" type="button" data-ws-open>${esc(P.wsOpen)}</button></div>` : ""}</div>
       <label class="switch ${remoteBusy ? "busy" : ""}" title="${esc(on ? P.off : P.on)}">
         <input type="checkbox" role="switch" id="remote-switch" aria-label="${esc(P.title)}" ${on ? "checked" : ""} ${remoteBusy ? "disabled" : ""}>
@@ -3877,7 +3927,7 @@ async function loadGraphProposals() {
     <div class="card-b gp-card"><img src="${esc(p.preview_url)}" alt="${esc(G.img)}" loading="lazy">
       <div>${p.reason ? `<p style="margin:0 0 6px">${esc(p.reason)}</p>` : ""}<ul>${p.changes.map(c => `<li class="${c.type === "add_link" ? "add" : "rm"}">${esc(c.type === "add_link" ? G.add(c.source_label, c.target_label, c.label) : G.rm(c.source_label, c.target_label))}</li>`).join("")}</ul>
         <p class="form-hint">${esc(G.pending)}</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-gp="${esc(p.id)}" data-gp-act="approve">${esc(G.approve)}</button>
+        <div class="actions"><button class="btn primary" type="button" data-gp="${esc(p.id)}" data-gp-act="approve">${esc(G.approve)}</button>
         <button class="btn" type="button" data-gp="${esc(p.id)}" data-gp-act="reject">${esc(G.reject)}</button></div></div></div></div>`).join("");
   box.querySelectorAll("[data-gp-act]").forEach(b => b.onclick = async () => {
     b.disabled = true;
@@ -4205,7 +4255,7 @@ function fcRender(r) {
       ${(c.limitations || []).length ? `<div class="fc-group-h">${esc(F.limits)}</div><ul class="fc-lims">${c.limitations.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
     </div></div>`;
   }).join("");
-  const acts = r.id && !r.live ? `<div style="display:flex;gap:8px;flex-wrap:wrap">
+  const acts = r.id && !r.live ? `<div class="actions">
     <button class="btn" type="button" id="fc-copy">${esc(F.copy)}</button>
     <button class="btn" type="button" id="fc-again">${esc(F.again)}</button>
     <button class="btn" type="button" id="fc-del" style="color:var(--bad)">${esc(F.del)}</button></div>` : "";

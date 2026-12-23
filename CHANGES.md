@@ -1036,3 +1036,17 @@ Docs (Familia WorkStudio: fila y sección de llama.cpp; Privacidad y seguridad),
 ## 2026-12-21 — test inestable de llama.cpp en macOS
 
 `tests/test_v035.py::test_stream_chat_with_key` fallaba en el CI de macOS con «Connection reset by peer»: el llama-server falso contestaba 401 a un POST sin leer el cuerpo, y macOS cierra ese socket con RST. Ahora `FakeLlama.do_POST` lee el cuerpo antes de chequear la clave y el 401 lleva `Content-Length`. Solo cambia el test; la app no.
+
+## 2026-12-23 — Retoque de diseño (rama `redesign-test`, sin publicar)
+
+**Por qué**: el usuario pidió emparejar lo que se fue agregando a lo largo de las versiones, sin cambiar el diseño (le gusta como está). Es parte del rediseño de la familia WorkStudio: brain sigue monocromo. Se prueba en `redesign-test`; `main` y `VERSION` no se tocan hasta que lo apruebe.
+
+- **`brain_mcp/dashboard.html`**: radios, controles segmentados, etiquetas, contadores y bloques de código con los mismos tokens (`--radius-s`, `--radius`, `--add`, `--code-*`, `--ease`); todas las tarjetas con encabezado; estilos sueltos pasados a clases (`.form-hint.lead`, `.actions`, `.pr-h`). En «Últimos cambios» la operación ya no pisa la ruta. En celular el menú y las pestañas son tiras que se deslizan (`#nav-items`, `intoStrip`) y los controles táctiles miden 40 px. Movimiento reducido. **Bug**: `api()` tomaba el `error` de `/api/remote` (la última falla del túnel, con `ok: true`) como un pedido fallido y la tarjeta «Por URL» quedaba vacía justo cuando había un error; ahora lo muestra. El botón Copiar no tapa el texto.
+- **`brain_mcp/graph.html`**: rojo de error con token (`--bad`, antes no contrastaba en oscuro), títulos y rutas en Courier, filtros como botones (teclado y `aria-pressed`) y en una tira en celular, `fit()` mide la barra para no tapar nodos.
+- **`brain_mcp/chat.html`, `brain_mcp/ui.js`**: gris de texto igual al del dashboard, verde y rojo que contrastan en oscuro, atajos de teclado ocultos en celular.
+- **`apps/desktop/ui/style.css`**: pantallas de arranque y error con los colores y letras del dashboard.
+- **`brain_mcp/assets/family/*.svg`**: logos nuevos de Lumina, OpenBlocks, OpenCue y WorkStudio (aprobados por el usuario).
+- **`docs/index.html`**: sin desborde horizontal entre 760 y 920 px (el menú se esconde antes), los tres pasos arrancan alineados, la columna de sellos del catálogo tiene ancho fijo, la ventana de muestra suma «Conexiones» y sus líneas no cruzan los nombres.
+- **`DESIGN.md`**: sección «Superficie de trabajo» y se saca la regla que dejaba al dashboard afuera del sistema.
+
+**Verificado**: `pytest -q tests`, `scripts/check_site.py` y Chromium en 390, 768 y 1440 px, claro y oscuro, con estados simulados (conexiones, túnel, Fact check, actualización). **No probado**: un celular real ni la app de escritorio en macOS y Windows.
