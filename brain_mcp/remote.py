@@ -526,6 +526,8 @@ def app_of_port(port: int) -> str | None:
         return "spaces"
     if port == 47890:
         return "openblocks"
+    if port == 47790:
+        return "lumina"
     if 8771 <= port <= 8801:
         return "workstudio"
     return "brain" if port == 8770 else None

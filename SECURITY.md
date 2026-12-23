@@ -8,7 +8,7 @@ Only the latest release gets security fixes, on macOS, Linux and Windows. Update
 
 | Version | Supported |
 |---|---|
-| Latest release (currently `v0.03.5.1`) | ✅ |
+| Latest release (currently `v0.03.6`) | ✅ |
 | Older releases | ❌ |
 
 ## Reporting a vulnerability

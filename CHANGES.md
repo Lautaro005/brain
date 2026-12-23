@@ -1050,3 +1050,15 @@ Docs (Familia WorkStudio: fila y sección de llama.cpp; Privacidad y seguridad),
 - **`DESIGN.md`**: sección «Superficie de trabajo» y se saca la regla que dejaba al dashboard afuera del sistema.
 
 **Verificado**: `pytest -q tests`, `scripts/check_site.py` y Chromium en 390, 768 y 1440 px, claro y oscuro, con estados simulados (conexiones, túnel, Fact check, actualización). **No probado**: un celular real ni la app de escritorio en macOS y Windows.
+
+## 2026-12-23 — v0.03.6: el retoque aprobado, «Abrir en OpenBlocks» y la URL MCP
+
+**Por qué**: el usuario aprobó el retoque de `redesign-test` y pidió, antes de publicarlo: emparejar el ancho de Ajustes → Familia, sumar «Abrir en OpenBlocks» funcionando en las dos apps y revisar las funciones de la URL MCP.
+
+- **Ajustes → Familia** (`dashboard.html`): usa el mismo ancho que las otras pestañas (tenía un tope propio de 1000 px).
+- **Abrir en OpenBlocks** (`family.py`, `dashboard.py` `POST /api/openblocks/open`, `dashboard.html`, `chat.APP_GUIDE`): ítem del sidebar debajo de «Abrir en Obsidian», ocultable. Contrato acordado con el repo de OpenBlocks (0.2.0). Avisa si falta la app, el comando o si la versión es vieja. `openblocks_search` no busca en el vault de brain cuando quedó como último abierto.
+- **URL MCP** (`dashboard.py`, `remote.py`): al cambiar de servicio con el acceso prendido no se miraba si otra app tenía la URL de Tailscale ni se escribía la marca, así que otra app no podía desplazar a brain; ahora pasa por `_remote_start()` y al dejar Tailscale devuelve la marca. `app_of_port` conoce a Lumina (47790).
+- La landing de brain no tenía «hecho por», así que ahí no hubo nada que sacar.
+- `VERSION` v0.03.6; Tauri/Cargo `0.3.6`; changelog, docs, README, CLAUDE.md. Tests nuevos: `tests/test_v036.py`.
+
+**Verificado**: `pytest -q tests`, `scripts/smoke_mcp.py` (stdio y `--http` con el token), `scripts/check_site.py` y Chromium. **No probado**: un túnel real ni OpenBlocks 0.2.0 instalada en macOS o Windows.

@@ -444,12 +444,13 @@
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --update: #4ade80; --update-soft: #16271c; } }
   .update-note { border: 1.5px solid var(--update); background: var(--update-soft); color: var(--text); border-radius: 3px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; }
   .update-note b { color: var(--update); }
-  .fam-apps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .fam-apps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 10px; }
   .fam-apps li { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; align-items: center; border: 1px solid var(--line-strong); border-radius: var(--radius-s); padding: 12px; }
   .fam-apps img { width: 44px; height: 44px; border-radius: 11px; grid-row: 1 / span 2; display: block; }
   .fam-apps .fam-n { font-weight: 700; font-size: 14px; line-height: 1.2; }
   .fam-apps .fam-s { font-size: 12.5px; color: var(--text-3); line-height: 1.3; }
   .fam-apps .fam-b { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .fam-apps .fam-b:empty { display: none; }
   .fam-apps .fam-b .btn { padding: 4px 10px; font-size: 12.5px; }
   .fam-opts { display: grid; gap: 8px; margin-top: 14px; }
   .fam-legacy { border: 1px solid var(--line-strong); border-radius: 3px; padding: 10px 12px; margin-top: 12px; font-size: 13.5px; }
@@ -715,6 +716,7 @@
     <button class="nav-item" data-view="prompts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v12H9l-4 4V4z"/><path d="M9 9h6M9 12h4"/></svg><span data-i18n="nav.prompts"></span></button>
     <button class="nav-item" data-view="logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg><span data-i18n="nav.logs"></span></button>
     <button class="nav-item nav-action" data-view="obsidian" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 5 7l-1.5 8L9 21.5h6l5.5-6.5L19 7z"/><path d="M12 2.5 9.5 12 9 21.5M12 2.5l2.5 9.5 .5 10M5 7l4.5 5M19 7l-4.5 5"/></svg><span data-i18n="nav.obsidian"></span></button>
+    <button class="nav-item nav-action" data-view="openblocks" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="2"/><rect x="3" y="11" width="12" height="4.5" rx="2"/><path d="M4 20h1M9 20h7"/></svg><span data-i18n="nav.openblocks"></span></button>
     </div>
     <div class="side-foot">
       <div class="side-tools">
@@ -1258,7 +1260,7 @@
             </div></div>
         </div>
       </div>
-      <div class="pane pane-narrow" data-pane="family" style="max-width:1000px">
+      <div class="pane" data-pane="family">
         <div class="card" id="family-card"><div class="card-h"><h2 data-i18n="settings.famTitle"></h2><span class="sub" data-i18n="settings.famSub"></span></div>
             <div class="card-b">
               <p class="form-hint lead" data-i18n="settings.famHint"></p>
@@ -1327,12 +1329,16 @@ Required format:
 };
 const I18N = {
   es: {
+    ob: { opening: "Abriendo tu vault en OpenBlocks…", failed: "OpenBlocks no pudo abrir el vault:", download: "Ir a la descarga",
+      missing: "No encontré OpenBlocks en esta compu. Es la app de notas por bloques de la familia WorkStudio, gratis. Instalala y volvé a tocar «Abrir en OpenBlocks».",
+      noCommand: "OpenBlocks está en esta compu, pero no encontré su comando «openblocks». Reinstalala y volvé a tocar «Abrir en OpenBlocks».",
+      outdated: v => `Tenés OpenBlocks ${v} y para abrir tu vault desde brain hace falta la 0.2.0 o una más nueva. Actualizala (en la terminal: openblocks update) y volvé a probar.` },
     obs: { opening: "Abriendo tu vault en Obsidian…", added: "Lo agregué a la lista de vaults de Obsidian.",
       missing: p => `No encontré Obsidian en esta compu. Bajalo gratis de obsidian.md, abrilo una vez y volvé a tocar «Abrir en Obsidian». También podés elegir «Open folder as vault» y esta carpeta:\n\n${p}`,
       download: "Ir a obsidian.md",
       running: p => `Obsidian está abierto y todavía no conoce este vault: cerralo y volvé a tocar «Abrir en Obsidian» (brain lo agrega a su lista con la app cerrada). O, con Obsidian abierto, elegí «Open folder as vault» y esta carpeta:\n\n${p}`,
       tryAnyway: "Probar igual", badConfig: "No pude leer la config de Obsidian:" },
-    nav: { panel: "Panel", chat: "Chat", profile: "Perfil", agents: "Conectar agente", connections: "Conexiones", graph: "Grafo", knowledge: "Conocimiento", factcheck: "Fact check", prompts: "Prompts", logs: "Logs", obsidian: "Abrir en Obsidian" },
+    nav: { panel: "Panel", chat: "Chat", profile: "Perfil", agents: "Conectar agente", connections: "Conexiones", graph: "Grafo", knowledge: "Conocimiento", factcheck: "Fact check", prompts: "Prompts", logs: "Logs", obsidian: "Abrir en Obsidian", openblocks: "Abrir en OpenBlocks" },
     conn: { tabList: "Tus conexiones", tabAdd: "Agregar conexión", proposed: "Propuesta", needsKeys: "pide", propAdd: "Agregar", propDiscard: "Descartar",
       propWarn: "Un agente propuso esta conexión. Se va a ejecutar este comando en tu máquina: agregala solo si confiás en el paquete.",
       needsAuth: "Este servicio pide que inicies sesión para dar acceso a brain.", login: "Iniciar sesión", signedIn: "Sesión iniciada",
@@ -1719,7 +1725,7 @@ const I18N = {
         busy: "El puerto del MCP por URL está ocupado por otro programa:",
         funnel_kept: "La otra app no soltó la URL de Tailscale (puede ser una versión vieja): apagá su acceso por URL a mano y volvé a probar.",
         funnel_taken: "La URL de Tailscale la está usando otra app.", other: "Error" },
-      apps: { workstudio: "AI WorkStudio", spaces: "Spaces", openblocks: "OpenBlocks", brain: "brain", other: "otro programa" },
+      apps: { workstudio: "AI WorkStudio", spaces: "Spaces", openblocks: "OpenBlocks", lumina: "Lumina", brain: "brain", other: "otro programa" },
       wsTip: "Recomendado: conectá con AI WorkStudio. Su URL trae brain, Spaces y el resto de la familia juntos, así tu IA se conecta una sola vez y no app por app. En WorkStudio: MCP → Usar con otra IA → Acceso por URL.",
       wsOpen: "Abrir WorkStudio",
       displaced: a => `${a} tomó la URL de Tailscale, así que el acceso por URL de brain se apagó: Tailscale da una sola URL por compu.`,
@@ -1731,12 +1737,16 @@ const I18N = {
       takeover: a => `Usar en brain (dar de baja la de ${a})`, keepWs: "Seguir con WorkStudio", taking: a => `Esperando a que ${a} suelte la URL…` },
   },
   en: {
+    ob: { opening: "Opening your vault in OpenBlocks…", failed: "OpenBlocks couldn't open the vault:", download: "Go to the download",
+      missing: 'I couldn\'t find OpenBlocks on this computer. It\'s the WorkStudio family\'s block notes app, and it\'s free. Install it and click "Open in OpenBlocks" again.',
+      noCommand: 'OpenBlocks is on this computer, but I couldn\'t find its "openblocks" command. Reinstall it and click "Open in OpenBlocks" again.',
+      outdated: v => `You have OpenBlocks ${v}, and opening your vault from brain needs 0.2.0 or newer. Update it (in a terminal: openblocks update) and try again.` },
     obs: { opening: "Opening your vault in Obsidian…", added: "I added it to Obsidian's vault list.",
       missing: p => `I couldn't find Obsidian on this computer. Get it free at obsidian.md, open it once and click "Open in Obsidian" again. You can also choose "Open folder as vault" and this folder:\n\n${p}`,
       download: "Go to obsidian.md",
       running: p => `Obsidian is open and doesn't know this vault yet: close it and click "Open in Obsidian" again (brain adds it to the list while the app is closed). Or, with Obsidian open, choose "Open folder as vault" and this folder:\n\n${p}`,
       tryAnyway: "Try anyway", badConfig: "I couldn't read Obsidian's settings:" },
-    nav: { panel: "Dashboard", chat: "Chat", profile: "Profile", agents: "Connect agent", connections: "Connections", graph: "Graph", knowledge: "Knowledge", factcheck: "Fact check", prompts: "Prompts", logs: "Logs", obsidian: "Open in Obsidian" },
+    nav: { panel: "Dashboard", chat: "Chat", profile: "Profile", agents: "Connect agent", connections: "Connections", graph: "Graph", knowledge: "Knowledge", factcheck: "Fact check", prompts: "Prompts", logs: "Logs", obsidian: "Open in Obsidian", openblocks: "Open in OpenBlocks" },
     conn: { tabList: "Your connections", tabAdd: "Add connection", proposed: "Proposed", needsKeys: "needs", propAdd: "Add", propDiscard: "Discard",
       propWarn: "An agent proposed this connection. This command will run on your machine: only add it if you trust the package.",
       needsAuth: "This service asks you to sign in to give brain access.", login: "Sign in", signedIn: "Signed in",
@@ -2123,7 +2133,7 @@ const I18N = {
         busy: "The MCP-by-URL port is taken by another program:",
         funnel_kept: "The other app didn't let go of the Tailscale URL (it may be an old version): turn off its URL access by hand and try again.",
         funnel_taken: "Another app is using the Tailscale URL.", other: "Error" },
-      apps: { workstudio: "AI WorkStudio", spaces: "Spaces", openblocks: "OpenBlocks", brain: "brain", other: "another program" },
+      apps: { workstudio: "AI WorkStudio", spaces: "Spaces", openblocks: "OpenBlocks", lumina: "Lumina", brain: "brain", other: "another program" },
       wsTip: "Recommended: connect through AI WorkStudio. Its URL carries brain, Spaces and the rest of the family together, so your AI connects once instead of app by app. In WorkStudio: MCP → Use with another AI → URL access.",
       wsOpen: "Open WorkStudio",
       displaced: a => `${a} took the Tailscale URL, so brain's URL access turned off: Tailscale gives one URL per computer.`,
@@ -2678,8 +2688,8 @@ addEventListener("storage", e => { if (e.key === "brain-notify" && view === "aju
 // ================= ajustes: sidebar (orden y visibilidad) =================
 // localStorage "brain-nav" = {order: [vistas], hidden: [vistas]}. Una vista oculta sigue accesible
 // por su #hash; Ajustes no está en la lista (es el engranaje, siempre visible).
-// "obsidian" no es una vista: es una acción (abre el vault en Obsidian), pero se ordena y se oculta como las demás
-const NAV_DEFAULT = ["panel", "chat", "perfil", "agentes", "conexiones", "grafo", "conocimiento", "factcheck", "prompts", "logs", "obsidian"];
+// "obsidian" y "openblocks" no son vistas: son acciones (abren el vault en esa app), pero se ordenan y se ocultan como las demás
+const NAV_DEFAULT = ["panel", "chat", "perfil", "agentes", "conexiones", "grafo", "conocimiento", "factcheck", "prompts", "logs", "obsidian", "openblocks"];
 function navPrefs() {
   let p = {};
   try { p = JSON.parse(localStorage.getItem("brain-nav") || "{}") || {}; } catch (e) {}
@@ -2912,6 +2922,18 @@ async function openObsidian() {
     if (await ask(T.obs.running(r.vault_path), { ok: T.obs.tryAnyway })) launchUri(r.uri);
   } else toast(`${T.obs.badConfig} ${r.detail || r.code}`);
 }
+// ================= abrir el vault en OpenBlocks (family.openblocks_open) =================
+async function openOpenBlocks() {
+  const O = T.ob;
+  toast(O.opening);
+  let r;
+  try { r = await api("/api/openblocks/open", {}); } catch (e) { return toast(e.message); }
+  if (r.ok) return;
+  if (["not_installed", "no_command", "outdated"].includes(r.code)) {
+    const msg = r.code === "outdated" ? O.outdated(r.detail) : r.code === "no_command" ? O.noCommand : O.missing;
+    if (await ask(msg, { ok: O.download })) window.open(r.download, "_blank", "noopener");
+  } else toast(`${O.failed} ${r.detail || r.code}`);
+}
 // tema automático: al cambiar el del sistema, lo que se pinta con colores calculados se vuelve a dibujar
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   if (theme !== "system") return;
@@ -2958,7 +2980,7 @@ function go(v) {
   // los SVG se dibujan con el ancho real: si se dibujaron con la pestaña oculta se redibujan
   if (v === "panel" && stats) requestAnimationFrame(renderStats);
 }
-document.querySelectorAll(".nav-item").forEach(b => b.onclick = () => b.dataset.view === "obsidian" ? openObsidian() : go(b.dataset.view));
+document.querySelectorAll(".nav-item").forEach(b => b.onclick = () => b.dataset.view === "obsidian" ? openObsidian() : b.dataset.view === "openblocks" ? openOpenBlocks() : go(b.dataset.view));
 
 // ================= pestañas dentro de una vista =================
 // <div class="tabs" data-panes="<vista>"> con botones data-pane, y cada pestaña es un .pane hijo directo de la vista.

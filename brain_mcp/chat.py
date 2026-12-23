@@ -179,6 +179,7 @@ y los índices, el historial y los ajustes en data/.
 - FACT-CHECK.md: la guía para cuando brain no alcanza y hay que buscar en internet; su bloque de preferencias se
   actualiza solo con la vista Fact check.
 - «Abrir en Obsidian» (sidebar, se puede ocultar en Ajustes): abre el vault en Obsidian con sus carpetas y archivos.
+- «Abrir en OpenBlocks» (sidebar, también ocultable): lo abre en OpenBlocks, la app de notas de la familia (0.2.0 o más nueva).
 - Backup: Ajustes → Backup crea y restaura backups; «Backup automático…» elige carpeta, cada cuánto (cada X
   horas, todos los días o una vez por semana, a qué hora), el nombre del archivo ({date}, {time}, {version},
   {n}), cuántos conservar y si incluye credenciales. Corre mientras brain está abierto.
@@ -256,6 +257,7 @@ vault/ and the indexes, history and settings in data/.
 - FACT-CHECK.md: the guide for when brain isn't enough and the web has to be searched; its preferences block
   updates itself from the Fact check view.
 - "Open in Obsidian" (sidebar, can be hidden in Settings): opens the vault in Obsidian with its folders and files.
+- "Open in OpenBlocks" (sidebar, can be hidden too): opens it in OpenBlocks, the family's notes app (0.2.0 or newer).
 - Backup: Settings → Backup creates and restores backups; "Automatic backup…" picks the folder, how often (every
   X hours, every day or once a week, at what time), the file name ({date}, {time}, {version}, {n}), how many to
   keep and whether to include credentials. It runs while brain is open.
