@@ -1062,3 +1062,11 @@ Docs (Familia WorkStudio: fila y sección de llama.cpp; Privacidad y seguridad),
 - `VERSION` v0.03.6; Tauri/Cargo `0.3.6`; changelog, docs, README, CLAUDE.md. Tests nuevos: `tests/test_v036.py`.
 
 **Verificado**: `pytest -q tests`, `scripts/smoke_mcp.py` (stdio y `--http` con el token), `scripts/check_site.py` y Chromium. **No probado**: un túnel real ni OpenBlocks 0.2.0 instalada en macOS o Windows.
+
+### orjson fuera del camino hacia Chroma (v0.03.6)
+
+**Por qué**: `pip-audit` marca cuatro fallas de `orjson` (PYSEC-2026-4403/4404/4405/4406), sin versión corregida (3.13.0 también está afectada). Lo trae `chromadb`, y su cliente HTTP lo usaba para mandar y leer todo, incluido el texto de páginas web. El usuario dejó el criterio de seguridad a cargo del agente.
+
+- **`brain_mcp/chroma_store.py`**: los tres módulos del cliente de chromadb que lo importan reciben el `json` de Python con los mismos nombres. El server (`chroma run`) es un binario en Rust y no usa orjson.
+- **La alerta sigue abierta a propósito**: el paquete queda instalado porque chromadb lo pide, y no se sumó a `IGNORE`, así que `pip-audit` queda en rojo. Cuando haya versión corregida: `uv lock --upgrade-package orjson` y sacar el bloque.
+- **`tests/test_v036_json.py`**: mismo JSON que orjson; guardar, buscar, leer, borrar e historial del chat contra un Chroma real con orjson prohibido; y un aviso si una versión nueva de chromadb lo importa en otro módulo del cliente.

@@ -73,6 +73,10 @@
           <li>The <b>By URL</b> card was blank when the tunnel had an error. It now shows it.</li>
           <li>Switching URL access to Tailscale while it was on didn't check whether another family app was using the Tailscale URL. It now does, and lets go of it when you switch to another service.</li>
         </ul>
+        <h3>Security</h3>
+        <ul>
+          <li>brain no longer uses the <code>orjson</code> library to talk to Chroma. It has four published memory flaws with no fixed version yet, and the text of the pages you save went through it. The library is still installed because Chroma asks for it, so the alert stays open until there is a fix.</li>
+        </ul>
       </div>
       <div class="l-es">
         <h2>Todo con el mismo aspecto, y Abrir en OpenBlocks</h2>
@@ -91,6 +95,10 @@
         <ul>
           <li>La tarjeta <b>Por URL</b> quedaba vacía cuando el túnel tenía un error. Ahora lo muestra.</li>
           <li>Al pasar el acceso por URL a Tailscale con el acceso prendido, no se miraba si otra app de la familia estaba usando la URL de Tailscale. Ahora sí, y al cambiar a otro servicio la devuelve.</li>
+        </ul>
+        <h3>Seguridad</h3>
+        <ul>
+          <li>brain ya no usa la librería <code>orjson</code> para hablar con Chroma. Tiene cuatro fallas de memoria publicadas, todavía sin versión corregida, y por ahí pasaba el texto de las páginas que guardás. La librería sigue instalada porque Chroma la pide, así que la alerta queda abierta hasta que haya arreglo.</li>
         </ul>
       </div>
     </div>
