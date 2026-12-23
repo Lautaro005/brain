@@ -185,7 +185,9 @@ def _remote_post(action: str, body: dict) -> dict:
             changed = any(before[k] != after[k] for k in ("mode", "hostname", "tunnel_token", "ngrok_token", "ngrok_domain"))
             if changed and t.ours():
                 t.stop()
-                t.start()
+                if before["mode"] == "tailscale" and after["mode"] != "tailscale":
+                    remote.release_claim()  # ya no usa la URL de Tailscale: que otra app de la familia la pueda tomar
+                _remote_start()  # con Tailscale mira antes si la URL la tiene otra app, y deja la marca de brain
             elif changed and after["enabled"]:
                 _remote_start()  # estaba prendido pero el túnel había fallado (p. ej. faltaba el login): probar con lo nuevo
         elif action == "regenerate":
@@ -637,6 +639,12 @@ class Handler(BaseHTTPRequestHandler):
                     self._json({"ok": True, **obsidian.open_vault()})
                 except obsidian.ObsidianError as e:
                     self._json({"ok": False, "code": e.code, "detail": e.detail, **obsidian.status()})
+            elif u.path == "/api/openblocks/open":
+                info = {"vault_path": str(vault.VAULT), "download": family.OPENBLOCKS_DOWNLOAD}
+                try:
+                    self._json({"ok": True, **info, **family.openblocks_open()})
+                except family.FamilyError as e:
+                    self._json({"ok": False, "code": e.code, "detail": e.detail, **info})
             elif u.path == "/api/search/reindex":
                 self._json({"ok": True, **mcp_tools.reindex_keyword_core()})
             elif u.path == "/api/reflect":

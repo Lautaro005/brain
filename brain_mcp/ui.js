@@ -36,7 +36,7 @@
   .bui-actions button:hover { background: var(--surface-2, var(--soft)); }
   .bui-actions .bui-ok { background: var(--text); color: var(--surface, var(--bg)); border-color: var(--text); }
   .bui-actions .bui-ok:hover { background: var(--text); opacity: .88; }
-  .bui-actions .bui-ok.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .bui-actions .bui-ok.danger { background: var(--bad); border-color: var(--bad); color: var(--surface, var(--bg)); }
   @keyframes bui-in { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .bui-back { animation: none; } }`;
   const style = document.createElement("style");

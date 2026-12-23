@@ -3,10 +3,15 @@
 Un solo server de Chroma (./chroma_server.sh) compartido por todos los procesos de server.py
 (Claude Code, Claude Desktop, …), así no compiten por el lock del SQLite de chroma_db/.
 """
+import json
 import logging
 import os
+import types
 
 import chromadb
+import chromadb.api.async_fastapi
+import chromadb.api.base_http_client
+import chromadb.api.fastapi
 import httpx
 from chromadb import Documents, EmbeddingFunction, Embeddings
 
@@ -17,6 +22,29 @@ log = logging.getLogger(__name__)
 CHROMA_HOST = "127.0.0.1"
 CHROMA_PORT = int(os.environ.get("BRAIN_CHROMA_PORT", "8055"))
 COLLECTION = "sources"
+
+
+def _json_default(o):
+    """Los números y arrays de numpy de los embeddings."""
+    if hasattr(o, "tolist"):
+        return o.tolist()
+    raise TypeError(f"Type is not JSON serializable: {type(o).__name__}")
+
+
+def _dumps(obj, default=None, option=None) -> bytes:
+    return json.dumps(obj, default=default or _json_default, ensure_ascii=False, allow_nan=False,
+                      separators=(",", ":")).encode("utf-8")
+
+
+# El cliente HTTP de chromadb arma y lee sus mensajes con orjson, que tiene fallas de memoria sin versión
+# corregida (PYSEC-2026-4403/4404/4405/4406) y por ahí pasa texto de páginas web. Se le da el json de Python con
+# los mismos nombres. El server (`chroma run`) es Rust y no usa orjson. Cuando orjson publique el arreglo:
+# actualizar uv.lock y sacar este bloque.
+_safe_json = types.SimpleNamespace(dumps=_dumps, loads=json.loads, JSONDecodeError=json.JSONDecodeError,
+                                   OPT_SERIALIZE_NUMPY=0)
+chromadb.api.fastapi.orjson = _safe_json
+chromadb.api.async_fastapi.orjson = _safe_json
+chromadb.api.base_http_client.json = _safe_json  # ahí se importa como `import orjson as json`
 
 
 class ChromaUnavailable(RuntimeError):

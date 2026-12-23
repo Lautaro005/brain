@@ -179,7 +179,7 @@ A centred column capped at 1240px with a fluid gutter (clamp(16px, 4vw, 40px)). 
 
 The hero spread is absolutely positioned: the memory card centred, agent cards at the four corners, an SVG of dashed reference lines drawn between them and recalculated on resize.
 
-Breakpoints: at 1020px the hero, panels, steps and privacy collapse to one column; at 760px the top nav tabs hide, the versus pair stacks, drawer tabs become a horizontal scroll strip and the catalog rows reflow to two columns; at 620px the spread becomes a grid (memory card on top, agents in two columns) with reference lines dropped in favour of the written "reads 1.x" references.
+Breakpoints: at 1020px the hero, panels, steps and privacy collapse to one column; at 920px the top nav tabs hide; at 760px the versus pair stacks, drawer tabs become a horizontal scroll strip and the catalog rows reflow to two columns; at 620px the spread becomes a grid (memory card on top, agents in two columns) with reference lines dropped in favour of the written "reads 1.x" references.
 
 ## Elevation & Depth
 
@@ -256,7 +256,19 @@ One ease for everything (cubic-bezier(.16, 1, .3, 1)). On load, the memory and a
 - **Don't** use Courier Prime for headlines, prose or button labels.
 - **Don't** use hard offset shadows or glows; depth is soft paper shadow and surface contrast.
 - **Don't** round cards, buttons or stamps beyond 4px; only tab edges get 6-7px.
-- **Don't** apply this system to the product dashboard (`brain_mcp/dashboard.html`); it is out of scope.
+- **Don't** carry landing-only gestures (staggered tabs, card entrance, giant numerals) into the dashboard: it uses the quieter register described in "Superficie de trabajo".
+
+## Superficie de trabajo (dashboard, grafo y app de escritorio)
+
+Mismo sistema, en versión de trabajo. Estas reglas valen para cualquier vista nueva:
+
+- **Tokens**: `--radius-s` 3 px (controles, etiquetas, bloques de código) y `--radius` 4 px (tarjetas y ventanas). No escribir radios sueltos; la única excepción es el chat.
+- **Tarjeta**: siempre con encabezado `.card-h` (etiqueta en Courier a la izquierda, dato o referencia a la derecha, línea de tinta abajo). Texto introductorio con `.form-hint.lead`, botones al pie en `.actions`.
+- **Controles segmentados y pestañas**: una sola pieza; el elegido es tinta llena.
+- **Contadores, etiquetas y rutas**: Courier Prime.
+- **Color**: `--bad` solo para errores y acciones destructivas; `--add` solo para conexiones que se agregan en el grafo y el aviso de versión nueva. Texto sobre un relleno: `var(--surface)`, nunca `#fff` (en oscuro no contrasta).
+- **Celular (≤ 760 px)**: el menú, las pestañas y los filtros del grafo son tiras que se deslizan y dejan a la vista el elegido (`intoStrip`). Con puntero táctil los controles miden 40 px como mínimo.
+- **Movimiento**: solo `transform`, `opacity` y color, menos de 300 ms, con `--ease`. Nada en acciones de todos los días (plegar el menú, cambiar de vista). Con movimiento reducido se va el desplazamiento.
 
 ## Superficie del chat (dashboard)
 

@@ -22,6 +22,7 @@ def test_who_holds_the_tailscale_url():
     assert remote.funnel_holder(_serve(8771)) == "workstudio"
     assert remote.funnel_holder(_serve(47991)) == "spaces"
     assert remote.funnel_holder(_serve(47890)) == "openblocks"
+    assert remote.funnel_holder(_serve(47790)) == "lumina"
     # el puerto no dice nada: el dueño de la marca, o "other"
     assert remote.funnel_holder(_serve(5000), {"owner": "spaces", "at": 1}) == "spaces"
     assert remote.funnel_holder(_serve(5000)) == "other"

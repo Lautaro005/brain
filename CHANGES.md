@@ -1036,3 +1036,37 @@ Docs (Familia WorkStudio: fila y sección de llama.cpp; Privacidad y seguridad),
 ## 2026-12-21 — test inestable de llama.cpp en macOS
 
 `tests/test_v035.py::test_stream_chat_with_key` fallaba en el CI de macOS con «Connection reset by peer»: el llama-server falso contestaba 401 a un POST sin leer el cuerpo, y macOS cierra ese socket con RST. Ahora `FakeLlama.do_POST` lee el cuerpo antes de chequear la clave y el 401 lleva `Content-Length`. Solo cambia el test; la app no.
+
+## 2026-12-23 — Retoque de diseño (rama `redesign-test`, sin publicar)
+
+**Por qué**: el usuario pidió emparejar lo que se fue agregando a lo largo de las versiones, sin cambiar el diseño (le gusta como está). Es parte del rediseño de la familia WorkStudio: brain sigue monocromo. Se prueba en `redesign-test`; `main` y `VERSION` no se tocan hasta que lo apruebe.
+
+- **`brain_mcp/dashboard.html`**: radios, controles segmentados, etiquetas, contadores y bloques de código con los mismos tokens (`--radius-s`, `--radius`, `--add`, `--code-*`, `--ease`); todas las tarjetas con encabezado; estilos sueltos pasados a clases (`.form-hint.lead`, `.actions`, `.pr-h`). En «Últimos cambios» la operación ya no pisa la ruta. En celular el menú y las pestañas son tiras que se deslizan (`#nav-items`, `intoStrip`) y los controles táctiles miden 40 px. Movimiento reducido. **Bug**: `api()` tomaba el `error` de `/api/remote` (la última falla del túnel, con `ok: true`) como un pedido fallido y la tarjeta «Por URL» quedaba vacía justo cuando había un error; ahora lo muestra. El botón Copiar no tapa el texto.
+- **`brain_mcp/graph.html`**: rojo de error con token (`--bad`, antes no contrastaba en oscuro), títulos y rutas en Courier, filtros como botones (teclado y `aria-pressed`) y en una tira en celular, `fit()` mide la barra para no tapar nodos.
+- **`brain_mcp/chat.html`, `brain_mcp/ui.js`**: gris de texto igual al del dashboard, verde y rojo que contrastan en oscuro, atajos de teclado ocultos en celular.
+- **`apps/desktop/ui/style.css`**: pantallas de arranque y error con los colores y letras del dashboard.
+- **`brain_mcp/assets/family/*.svg`**: logos nuevos de Lumina, OpenBlocks, OpenCue y WorkStudio (aprobados por el usuario).
+- **`docs/index.html`**: sin desborde horizontal entre 760 y 920 px (el menú se esconde antes), los tres pasos arrancan alineados, la columna de sellos del catálogo tiene ancho fijo, la ventana de muestra suma «Conexiones» y sus líneas no cruzan los nombres.
+- **`DESIGN.md`**: sección «Superficie de trabajo» y se saca la regla que dejaba al dashboard afuera del sistema.
+
+**Verificado**: `pytest -q tests`, `scripts/check_site.py` y Chromium en 390, 768 y 1440 px, claro y oscuro, con estados simulados (conexiones, túnel, Fact check, actualización). **No probado**: un celular real ni la app de escritorio en macOS y Windows.
+
+## 2026-12-23 — v0.03.6: el retoque aprobado, «Abrir en OpenBlocks» y la URL MCP
+
+**Por qué**: el usuario aprobó el retoque de `redesign-test` y pidió, antes de publicarlo: emparejar el ancho de Ajustes → Familia, sumar «Abrir en OpenBlocks» funcionando en las dos apps y revisar las funciones de la URL MCP.
+
+- **Ajustes → Familia** (`dashboard.html`): usa el mismo ancho que las otras pestañas (tenía un tope propio de 1000 px).
+- **Abrir en OpenBlocks** (`family.py`, `dashboard.py` `POST /api/openblocks/open`, `dashboard.html`, `chat.APP_GUIDE`): ítem del sidebar debajo de «Abrir en Obsidian», ocultable. Contrato acordado con el repo de OpenBlocks (0.2.0). Avisa si falta la app, el comando o si la versión es vieja. `openblocks_search` no busca en el vault de brain cuando quedó como último abierto.
+- **URL MCP** (`dashboard.py`, `remote.py`): al cambiar de servicio con el acceso prendido no se miraba si otra app tenía la URL de Tailscale ni se escribía la marca, así que otra app no podía desplazar a brain; ahora pasa por `_remote_start()` y al dejar Tailscale devuelve la marca. `app_of_port` conoce a Lumina (47790).
+- La landing de brain no tenía «hecho por», así que ahí no hubo nada que sacar.
+- `VERSION` v0.03.6; Tauri/Cargo `0.3.6`; changelog, docs, README, CLAUDE.md. Tests nuevos: `tests/test_v036.py`.
+
+**Verificado**: `pytest -q tests`, `scripts/smoke_mcp.py` (stdio y `--http` con el token), `scripts/check_site.py` y Chromium. **No probado**: un túnel real ni OpenBlocks 0.2.0 instalada en macOS o Windows.
+
+### orjson fuera del camino hacia Chroma (v0.03.6)
+
+**Por qué**: `pip-audit` marca cuatro fallas de `orjson` (PYSEC-2026-4403/4404/4405/4406), sin versión corregida (3.13.0 también está afectada). Lo trae `chromadb`, y su cliente HTTP lo usaba para mandar y leer todo, incluido el texto de páginas web. El usuario dejó el criterio de seguridad a cargo del agente.
+
+- **`brain_mcp/chroma_store.py`**: los tres módulos del cliente de chromadb que lo importan reciben el `json` de Python con los mismos nombres. El server (`chroma run`) es un binario en Rust y no usa orjson.
+- **La alerta sigue abierta a propósito**: el paquete queda instalado porque chromadb lo pide, y no se sumó a `IGNORE`, así que `pip-audit` queda en rojo. Cuando haya versión corregida: `uv lock --upgrade-package orjson` y sacar el bloque.
+- **`tests/test_v036_json.py`**: mismo JSON que orjson; guardar, buscar, leer, borrar e historial del chat contra un Chroma real con orjson prohibido; y un aviso si una versión nueva de chromadb lo importa en otro módulo del cliente.

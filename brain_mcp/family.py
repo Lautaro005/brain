@@ -17,9 +17,11 @@ import json
 import logging
 import os
 import platform
+import re
 import shutil
 import sqlite3
 import subprocess
+import tempfile
 import time
 from contextlib import closing
 from pathlib import Path
@@ -366,7 +368,7 @@ async def _openblocks_call(exe: str, query: str, limit: int, timeout: float, pre
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
 
-    params = StdioServerParameters(command=exe, args=[*prefix, "mcp", "--read-only"], env={**os.environ})
+    params = StdioServerParameters(command=exe, args=[*prefix, "mcp", "--read-only", *_search_vault()], env={**os.environ})
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:
             await asyncio.wait_for(session.initialize(), 20)
@@ -400,6 +402,73 @@ def openblocks_search(query: str, limit: int = 6, timeout: float = 30) -> str:
         raise
     except Exception as e:
         raise FamilyError("openblocks_error", str(e)[:300]) from e
+
+
+def _openblocks_settings() -> dict:
+    home = Path(os.environ.get("OPENBLOCKS_HOME") or _home() / ".openblocks")
+    try:
+        data = json.loads((home / "settings.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _is_brain_vault(path) -> bool:
+    try:
+        return bool(path) and Path(str(path)).resolve() == vault.VAULT.resolve()
+    except OSError:
+        return False
+
+
+def _search_vault() -> list[str]:
+    """`openblocks mcp` busca en el último vault abierto. Después de «Abrir en OpenBlocks» ese es el de brain, y la
+    búsqueda dejaría de ver las notas del usuario: se le pide el anterior. Si eligió «todos los vaults», se respeta."""
+    cfg = _openblocks_settings()
+    if cfg.get("mcp_scope") == "all" or not _is_brain_vault(cfg.get("last_vault")):
+        return []
+    for v in cfg.get("vaults") or []:
+        p = v.get("path") if isinstance(v, dict) else None
+        if p and not _is_brain_vault(p) and Path(p).is_dir():
+            return ["--vault", str(p)]
+    return []
+
+
+OPENBLOCKS_OPEN = (0, 2, 0)  # desde esta versión existe `openblocks open <carpeta>`
+OPENBLOCKS_DOWNLOAD = "https://github.com/Lautaro005/openblocks/releases/latest"
+
+
+def _openblocks_version(exe: str) -> tuple[int, ...] | None:
+    """La versión del comando instalado (`openblocks --version` → «openblocks 0.2.0»); None si no se pudo leer."""
+    try:
+        out = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    m = re.search(r"(\d+)\.(\d+)\.(\d+)", out or "")
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def openblocks_open() -> dict:
+    """Abre el vault de brain en OpenBlocks, en BRAIN.md: `openblocks open <vault> --name brain --page BRAIN.md`.
+    El proceso puede ser la app misma y quedar vivo, así que no se espera: solo se mira si falló enseguida.
+    OpenBlocks guarda lo suyo en vault/.openblocks/ (oculta para las tools y el grafo, como .obsidian/)."""
+    exe = openblocks_cli()
+    if not exe:
+        raise FamilyError("not_installed" if not openblocks_status()["installed"] else "no_command")
+    v = _openblocks_version(exe)
+    if v and v < OPENBLOCKS_OPEN:  # una versión anterior abre la app pero ignora la carpeta
+        raise FamilyError("outdated", ".".join(map(str, v)))
+    vault.ensure_vault()
+    with tempfile.TemporaryFile() as err:
+        p = subprocess.Popen([exe, "open", str(vault.VAULT), "--name", "brain", "--page", "BRAIN.md"],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err, start_new_session=True)
+        try:
+            code = p.wait(timeout=1.5)
+        except subprocess.TimeoutExpired:
+            code = 0  # quedó abierta: es la app
+        if code:
+            err.seek(0)
+            raise FamilyError("openblocks_error", err.read().decode("utf-8", "replace").strip()[-300:] or f"código {code}")
+    return {"vault_path": str(vault.VAULT)}
 
 
 def openblocks_block(text: str, lang: str = "es") -> str:

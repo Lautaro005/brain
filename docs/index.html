@@ -262,11 +262,12 @@
 
   /* steps */
   .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 28px); counter-reset: step; }
-  .step { display: flex; flex-direction: column; gap: 14px; }
+  /* subgrid: número, texto y ficha arrancan a la misma altura en los tres pasos */
+  .step { display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 14px; align-content: start; }
   .step-n { display: flex; align-items: baseline; gap: 12px; }
   .step-n span { font: 800 3.4rem/.8 var(--sans); font-stretch: 80%; letter-spacing: -.04em; }
   .step p { margin: 0; color: var(--ink-2); }
-  .step .card { margin-top: auto; }
+  .step .card { align-self: start; }
   .term .card-b { background: none; font-size: 12.5px; line-height: 1.75; }
   .term .dim { color: var(--muted); }
   .conn { display: grid; gap: 0; }
@@ -279,9 +280,10 @@
   /* catalog of agents */
   .catalog { background: var(--card); border: 1px solid var(--rule); border-radius: 4px; box-shadow: var(--shadow); }
   .catalog .row {
-    display: grid; grid-template-columns: 3.4em minmax(0, 1.2fr) minmax(0, 1.4fr) auto; gap: 16px; align-items: center;
+    display: grid; grid-template-columns: 3.4em minmax(0, 1.2fr) minmax(0, 1.4fr) 11.5em; gap: 16px; align-items: center;
     padding: 15px clamp(16px, 2.4vw, 26px); border-bottom: 1px solid var(--rule-soft);
   }
+  .catalog .row > .stamp { justify-self: end; }
   .catalog .row:last-child { border-bottom: 0; }
   .catalog .ref { font: 400 13px/1 var(--type); color: var(--muted); }
   .catalog .name { font: 700 1.08rem/1.2 var(--sans); }
@@ -290,13 +292,13 @@
   .catalog .group { padding: 10px clamp(16px, 2.4vw, 26px); background: #f5f5f3; border-bottom: 1px solid var(--rule); font: 700 11.5px/1 var(--type); letter-spacing: .1em; text-transform: uppercase; }
 
   /* dashboard mock */
-  .window { background: var(--card); border: 1px solid var(--ink); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-lift); }
+  .window { background: var(--card); border: 1px solid var(--ink); border-radius: 4px; overflow: hidden; box-shadow: var(--shadow-lift); }
   .window-bar { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border-bottom: 1px solid var(--ink); background: #f7f7f5; }
   .window-bar i { width: 10px; height: 10px; border-radius: 50%; border: 1.3px solid var(--ink); }
   .window-bar span { margin-left: 10px; font: 400 12px/1 var(--type); color: var(--muted); }
   .dash { display: grid; grid-template-columns: 170px 1fr; min-height: 380px; }
   .dash-side { border-right: 1px solid var(--rule); padding: 14px 10px; display: grid; align-content: start; gap: 2px; font-size: 13.5px; }
-  .dash-side .it { padding: 7px 10px; border-radius: 5px; color: var(--ink-2); }
+  .dash-side .it { padding: 7px 10px; border-radius: 3px; color: var(--ink-2); }
   .dash-side .it.on { background: var(--ink); color: var(--card); }
   .dash-main { padding: 16px 18px; display: grid; grid-template-rows: auto 1fr; gap: 14px; }
   .svc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -304,8 +306,9 @@
   .tog { width: 30px; height: 17px; border-radius: 9px; background: var(--ink); position: relative; }
   .tog::after { content: ""; position: absolute; right: 2px; top: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--card); }
   .tog.off { background: #cfcfcc; } .tog.off::after { right: auto; left: 2px; }
-  .graph { border: 1px solid var(--rule); border-radius: 5px; position: relative; min-height: 250px; }
+  .graph { border: 1px solid var(--rule); border-radius: 3px; position: relative; min-height: 250px; }
   .graph svg { width: 100%; height: 100%; position: absolute; inset: 0; }
+  .graph text { paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
   .graph .g-narrow { display: none; }
   .dash-caption { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -350,13 +353,16 @@
     .hero .wrap { grid-template-columns: 1fr; }
     .spread { min-height: 520px; max-width: 680px; width: 100%; justify-self: center; }
     .steps { grid-template-columns: 1fr; }
-    .step .card { margin-top: 0; }
+    .step { grid-template-rows: none; grid-row: auto; }
+    .step + .step { margin-top: 18px; }
     .privacy { grid-template-columns: 1fr; }
     .panel { grid-template-columns: 1fr; }
   }
-  @media (max-width: 760px) {
+  @media (max-width: 920px) {
     nav.tabs { display: none; }
     .top .wrap { grid-template-columns: 1fr auto; }
+  }
+  @media (max-width: 760px) {
     .gh-top span { display: none; }
     .versus { grid-template-columns: 1fr; }
     .catalog .row { grid-template-columns: 2.6em 1fr; row-gap: 4px; }
@@ -665,7 +671,7 @@
         <div class="window-bar"><i></i><i></i><i></i><span>127.0.0.1:8765</span></div>
         <div class="dash">
           <div class="dash-side">
-            <div class="it" data-i18n="dash.n1">Dashboard</div><div class="it">Chat</div><div class="it" data-i18n="dash.n2">Profile</div><div class="it" data-i18n="dash.n3">Connect agent</div>
+            <div class="it" data-i18n="dash.n1">Dashboard</div><div class="it">Chat</div><div class="it" data-i18n="dash.n2">Profile</div><div class="it" data-i18n="dash.n3">Connect agent</div><div class="it" data-i18n="dash.n6">Connections</div>
             <div class="it on" data-i18n="dash.n4">Graph</div><div class="it" data-i18n="dash.n5">Knowledge</div><div class="it">Fact check</div><div class="it">Prompts</div><div class="it">Logs</div>
           </div>
           <div class="dash-main">
@@ -679,10 +685,10 @@
                 </g>
                 <g font-family="Archivo, sans-serif" font-size="12" fill="#0a0a0a">
                   <circle cx="350" cy="130" r="15" fill="#0a0a0a"/><text x="372" y="134" font-weight="700">brain</text>
-                  <circle cx="220" cy="70" r="10" fill="#fff" stroke="#0a0a0a" stroke-width="2"/><text x="236" y="66" data-i18n="dash.g1">profile</text>
-                  <circle cx="480" cy="60" r="9" fill="#0a0a0a"/><text x="494" y="56" data-i18n="dash.g2">online-store</text>
+                  <circle cx="220" cy="70" r="10" fill="#fff" stroke="#0a0a0a" stroke-width="2"/><text x="220" y="52" text-anchor="middle" data-i18n="dash.g1">profile</text>
+                  <circle cx="480" cy="60" r="9" fill="#0a0a0a"/><text x="480" y="84" text-anchor="middle" data-i18n="dash.g2">online-store</text>
                   <circle cx="200" cy="180" r="8" fill="#fff" stroke="#0a0a0a" stroke-width="2"/><text x="214" y="196" data-i18n="dash.g3">Preferences</text>
-                  <circle cx="500" cy="190" r="8" fill="#fff" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="2 2"/><text x="514" y="186" data-i18n="dash.g4">saved pages</text>
+                  <circle cx="500" cy="190" r="8" fill="#fff" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="2 2"/><text x="500" y="214" text-anchor="middle" data-i18n="dash.g4">saved pages</text>
                   <circle cx="120" cy="40" r="6" fill="#0a0a0a"/><circle cx="110" cy="110" r="6" fill="#0a0a0a"/><circle cx="610" cy="220" r="5" fill="#fff" stroke="#0a0a0a" stroke-width="1.5"/>
                   <circle cx="620" cy="150" r="5" fill="#fff" stroke="#0a0a0a" stroke-width="1.5"/><circle cx="600" cy="40" r="5" fill="#fff" stroke="#0a0a0a" stroke-width="1.5"/><circle cx="110" cy="220" r="6" fill="#0a0a0a"/>
                 </g>
@@ -841,7 +847,7 @@
       "agents.claude": "Chat and Cowork", "agents.chatgpt": "In Codex and ChatGPT Work modes", "agents.click": "One click",
       "agents.any": "Any local MCP client", "agents.anyp": "The dashboard gives you the exact values to paste: command and arguments.", "agents.manual": "Copy & paste",
       "dash.h": "A dashboard for all of it", "dash.p": "Type brain and it opens in your browser: switch services on and off, fill in your profile, connect agents, chat with your memory, save pages, fact-check claims with the evidence in view and see how everything connects.",
-      "dash.n1": "Dashboard", "dash.n2": "Profile", "dash.n3": "Connect agent", "dash.n4": "Graph", "dash.n5": "Knowledge",
+      "dash.n1": "Dashboard", "dash.n2": "Profile", "dash.n3": "Connect agent", "dash.n4": "Graph", "dash.n5": "Knowledge", "dash.n6": "Connections",
       "dash.g1": "profile", "dash.g2": "online-store", "dash.g3": "Preferences", "dash.g4": "saved pages",
       "dash.c1": "Services on/off", "dash.c2": "Stats", "dash.c3": "Memory import", "dash.c4": "Graph", "dash.c5": "English · Español", "dash.c6": "Local chat", "dash.c7": "Fact check",
       "priv.h": "Yours, on your computer", "priv.ch": "Where your memory lives",
@@ -903,7 +909,7 @@
       "agents.claude": "Chat y Cowork", "agents.chatgpt": "En los modos Codex y ChatGPT Work", "agents.click": "Un click",
       "agents.any": "Cualquier cliente MCP local", "agents.anyp": "El dashboard te da los valores exactos para pegar: comando y argumentos.", "agents.manual": "Copiar y pegar",
       "dash.h": "Un dashboard para todo", "dash.p": "Escribí brain y se abre en tu navegador: prendé y apagá servicios, completá tu perfil, conectá agentes, chateá con tu memoria, guardá páginas, verificá afirmaciones con la evidencia a la vista y mirá cómo se conecta todo.",
-      "dash.n1": "Panel", "dash.n2": "Perfil", "dash.n3": "Conectar agente", "dash.n4": "Grafo", "dash.n5": "Conocimiento",
+      "dash.n1": "Panel", "dash.n2": "Perfil", "dash.n3": "Conectar agente", "dash.n4": "Grafo", "dash.n5": "Conocimiento", "dash.n6": "Conexiones",
       "dash.g1": "perfil", "dash.g2": "tienda-online", "dash.g3": "Preferencias", "dash.g4": "páginas guardadas",
       "dash.c1": "Servicios on/off", "dash.c2": "Estadísticas", "dash.c3": "Importar memoria", "dash.c4": "Grafo", "dash.c5": "English · Español", "dash.c6": "Chat local", "dash.c7": "Fact check",
       "priv.h": "Tuyo, en tu compu", "priv.ch": "Dónde vive tu memoria",
